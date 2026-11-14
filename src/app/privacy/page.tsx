@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = { title: "Privacy" };
 
-const EMAIL = "annagryceramics@gmail.com";
-const mail = <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
+const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 
 // What the shop does with personal data, as UK GDPR asks. Keep it in step with
 // the code: what checkout and the contact form collect, and who it goes to.

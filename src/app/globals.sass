@@ -223,6 +223,18 @@ footer
     stroke-linecap: round
     stroke-linejoin: round
 
+// Instagram, left of the theme switch and lined up with it
+.instagram-link
+  position: absolute
+  top: calc(var(--nav-height) / 2 - var(--icon-size) / 2)
+  right: calc(var(--cart-right) + 2 * (var(--icon-size) + 20px))
+  z-index: 2
+  display: inline-flex
+
+.instagram-link__icon
+  width: var(--icon-size)
+  height: var(--icon-size)
+
 // Show the moon by day (switch to night) and the sun at night (switch to day)
 .theme-toggle__sun,
 :root[data-theme="night"] .theme-toggle__moon
@@ -261,17 +273,23 @@ footer
     align-items: center
     text-align: center
 
-  // The logo now fills the middle of the top row: mirror the cart on the left
+  // The logo now fills the middle of the top row: mirror the cart on the left,
+  // with Instagram beside the theme switch
   .theme-toggle
     right: auto
     left: var(--cart-right)
+
+  .instagram-link
+    right: auto
+    left: calc(var(--cart-right) + var(--icon-size) + 20px)
 
 // Hamburger menu button: phones only
 .menu-button
   display: none
 
-// The copy of the theme switch inside the phone menu
-.theme-toggle--menu
+// The copies of the theme switch and Instagram link inside the phone menu
+.theme-toggle--menu,
+.instagram-link--menu
   display: none
 
 // Phones: logo in the middle with the menu button and cart either side. The nav
@@ -315,8 +333,9 @@ footer
     .menu-button__line--bottom
       transform: rotate(-45deg) translateY(-4px)
 
-  // The header's switch moves into the menu
-  .theme-toggle:not(.theme-toggle--menu)
+  // The header's switch and Instagram link move into the menu
+  .theme-toggle:not(.theme-toggle--menu),
+  .instagram-link:not(.instagram-link--menu)
     display: none
 
   // Full-screen menu, behind the logo, menu button and cart so they stay usable
@@ -345,7 +364,14 @@ footer
   .top-bar__brace
     display: none
 
-  .theme-toggle--menu
+  .top-bar__icons
+    display: flex
+    flex-direction: column
+    align-items: center
+    gap: 24px
+
+  .theme-toggle--menu,
+  .instagram-link--menu
     position: static
     display: inline-flex
 

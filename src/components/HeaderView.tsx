@@ -1,8 +1,25 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { CartIcon, MenuIcon } from './HeaderIcons'
+import { CartIcon, InstagramIcon, MenuIcon } from './HeaderIcons'
 import ThemeToggle from './ThemeToggle'
 import brace from './UI/nav-bar-line.png'
+
+const INSTAGRAM_URL = 'https://www.instagram.com/anna.gry.ceramics/'
+
+// Opens Instagram in a new tab, so the shop stays open
+function InstagramLink ({ className }: { className?: string }) {
+  return (
+    <a
+      href={INSTAGRAM_URL}
+      className={['instagram-link', className].filter(Boolean).join(' ')}
+      target='_blank'
+      rel='noopener noreferrer'
+      aria-label='Instagram (opens in a new tab)'
+    >
+      <InstagramIcon />
+    </a>
+  )
+}
 
 const links = [
   { href: '/shop', label: 'Shop' },
@@ -57,9 +74,14 @@ export default function HeaderView ({ cartCount, isActive, menuOpen, onToggleMen
           aria-hidden='true'
           sizes='700px'
         />
-        {/* The header's own switch is hidden on phones, so it lives in the menu there */}
-        <ThemeToggle className='theme-toggle--menu' />
+        {/* The header's own switch and Instagram link are hidden on phones, so they
+            live in the menu there, one above the other */}
+        <div className='top-bar__icons'>
+          <ThemeToggle className='theme-toggle--menu' />
+          <InstagramLink className='instagram-link--menu' />
+        </div>
       </nav>
+      <InstagramLink />
       <ThemeToggle />
       <Link
         href='/cart'

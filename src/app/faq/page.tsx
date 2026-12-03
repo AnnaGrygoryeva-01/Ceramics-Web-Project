@@ -13,7 +13,7 @@ const faqs: { q: string; a: string | string[] }[] = [
   },
   {
     q: "Are they dishwasher and microwave safe?",
-    a: "Mugs, bowls and plates are dishwasher and microwave safe. Hand washing will keep them looking their best for longer. Vases are decorative only.",
+    a: "Mugs, bowls and plates are dishwasher and microwave safe. Hand washing will keep them looking their best for longer.",
   },
   {
     q: "Will my piece look exactly like the photo?",

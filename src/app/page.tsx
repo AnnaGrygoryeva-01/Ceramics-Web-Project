@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import Gallery, { type GalleryTile } from '@/components/Gallery'
 
 // Placeholder tiles: add an image (and alt text) to each as photos are ready.
@@ -25,7 +24,6 @@ export default function GalleryPage () {
     <>
       <section>
         <h1>Gallery</h1>
-        <Link href='/shop'><strong>Shop the available pieces</strong></Link>
       </section>
 
       <Gallery tiles={tiles} />

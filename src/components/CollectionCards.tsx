@@ -9,16 +9,21 @@ export default function CollectionCards({ collections }: { collections: Collecti
       {collections.map((collection) => (
         <li key={collection.slug}>
           <Link href={`/shop/${collection.slug}`} prefetch className="collection-card">
-            <div className="collection-card__flip">
-              <div className="collection-card__front">
-                <PhotoOrPlaceholder
-                  src={collection.image}
-                  alt=""
-                  sizes="(max-width: 700px) 100vw, 280px"
-                />
-              </div>
-              <div className="collection-card__back">
-                <p>{collection.description}</p>
+            {/* Hover is caught by this still frame, not the turning card: half-way
+                round the card is edge-on, so the pointer would slip off it and the
+                card would keep flipping back and forth */}
+            <div className="collection-card__frame">
+              <div className="collection-card__flip">
+                <div className="collection-card__front">
+                  <PhotoOrPlaceholder
+                    src={collection.image}
+                    alt=""
+                    sizes="(max-width: 700px) 100vw, 280px"
+                  />
+                </div>
+                <div className="collection-card__back">
+                  <p>{collection.description}</p>
+                </div>
               </div>
             </div>
             <h2 className="collection-card__name">{collection.name}</h2>

@@ -36,6 +36,14 @@ describe("SortedProductList", () => {
     expect(names()).toEqual(["Vase", "Small Brush", "Bowl", "Large Brush"]);
   });
 
+  test("sorts sold out products last, keeping the featured order otherwise", async () => {
+    const user = userEvent.setup();
+    render(<SortedProductList products={["mug", "vase", "small-brush", "bowl"].map(fixture)} />);
+
+    await pick(user, "Sort by", "Availability");
+    expect(names()).toEqual(["Vase", "Small Brush", "Bowl", "Mug"]);
+  });
+
   test("filters by collection when collections are given", async () => {
     const user = userEvent.setup();
     render(<SortedProductList products={list} collections={fixtureCollections} />);

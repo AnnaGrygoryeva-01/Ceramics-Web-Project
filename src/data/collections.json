@@ -2,11 +2,13 @@
   {
     "slug": "christmas-collection",
     "name": "Christmas Collection",
+    "image": "/products/christmas-collection/christmas-collection.jpg",
     "description": "Hand-painted Christmas tree ornaments, made one at a time. Every piece has its own small differences, so yours will be truly one of a kind."
   },
   {
     "slug": "floral-collection",
     "name": "Floral Collection",
+    "image": "/products/floral-collection/floral-collection.jpg",
     "description": "Ceramic pieces decorated with hand-painted flowers inspired by Petrykivka art. Each piece carries its own small differences, so no two are exactly the same."
   },
   {

@@ -11,7 +11,7 @@
         "price": 1700,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-01.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -27,7 +27,7 @@
         "price": 900,
         "size": "4 × 4 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-star-01.jpeg",
-        "stock": 2
+        "stock": 0
       }
     ]
   },
@@ -43,7 +43,7 @@
         "price": 2200,
         "size": "6.5 × 9 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bow-01.jpeg",
-        "stock": 1
+        "stock": 0
       },
       {
         "slug": "bow-ornament-02",
@@ -51,7 +51,7 @@
         "price": 2200,
         "size": "7.5 × 8 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bow-02.jpeg",
-        "stock": 1
+        "stock": 0
       },
       {
         "slug": "bow-ornament-03",
@@ -59,7 +59,7 @@
         "price": 2400,
         "size": "9 × 11 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bow-03.jpeg",
-        "stock": 1
+        "stock": 0
       },
       {
         "slug": "bow-ornament-04",
@@ -67,7 +67,7 @@
         "price": 2000,
         "size": "5.5 × 8.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bow-04.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -83,7 +83,7 @@
         "price": 1500,
         "size": "4.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-02.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -99,7 +99,7 @@
         "price": 1600,
         "size": "8 × 8 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-star-02.jpeg",
-        "stock": 2
+        "stock": 0
       }
     ]
   },
@@ -115,7 +115,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-01.jpeg",
-        "stock": 2
+        "stock": 0
       }
     ]
   },
@@ -131,7 +131,7 @@
         "price": 1700,
         "size": "5 × 7.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-03.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -147,7 +147,7 @@
         "price": 1200,
         "size": "6.5 × 6.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-star-03.jpeg",
-        "stock": 2
+        "stock": 0
       }
     ]
   },
@@ -163,7 +163,7 @@
         "price": 1400,
         "size": "4.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-02.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -179,7 +179,7 @@
         "price": 1600,
         "size": "5 × 7.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-04.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -195,7 +195,7 @@
         "price": 900,
         "size": "4 × 4 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-pretzel-01.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -211,7 +211,7 @@
         "price": 1400,
         "size": "3.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-03.jpeg",
-        "stock": 2
+        "stock": 0
       }
     ]
   },
@@ -227,7 +227,7 @@
         "price": 1500,
         "size": "3.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-05.jpeg",
-        "stock": 1
+        "stock": 0
       },
       {
         "slug": "floral-bauble-drop-02",
@@ -235,7 +235,7 @@
         "price": 1500,
         "size": "3.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-06.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -251,7 +251,7 @@
         "price": 900,
         "size": "4 × 5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-pretzel-02.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -267,7 +267,7 @@
         "price": 1400,
         "size": "5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-04.jpeg",
-        "stock": 3
+        "stock": 0
       }
     ]
   },
@@ -283,7 +283,7 @@
         "price": 1500,
         "size": "5.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-mitten-01.jpeg",
-        "stock": 1
+        "stock": 0
       },
       {
         "slug": "mitten-ornament-02",
@@ -291,7 +291,7 @@
         "price": 1500,
         "size": "5.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-mitten-02.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   },
@@ -307,7 +307,7 @@
         "price": 1200,
         "size": "5 × 6.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-candy-cane-01.jpeg",
-        "stock": 1
+        "stock": 0
       },
       {
         "slug": "candy-cane-ornament-02",
@@ -315,7 +315,7 @@
         "price": 1200,
         "size": "5 × 6.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-candy-cane-02.jpeg",
-        "stock": 3
+        "stock": 0
       }
     ]
   },
@@ -331,7 +331,7 @@
         "price": 1400,
         "size": "5 × 8 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-05.jpeg",
-        "stock": 3
+        "stock": 0
       }
     ]
   },
@@ -347,7 +347,7 @@
         "price": 1400,
         "size": "5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-tree-01.jpeg",
-        "stock": 2
+        "stock": 0
       }
     ]
   },
@@ -363,7 +363,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-horse-01.jpeg",
-        "stock": 1
+        "stock": 0
       },
       {
         "slug": "rocking-horse-ornament-02",
@@ -371,7 +371,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-horse-02.jpeg",
-        "stock": 1
+        "stock": 0
       },
       {
         "slug": "rocking-horse-ornament-03",
@@ -379,7 +379,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-horse-03.jpeg",
-        "stock": 1
+        "stock": 0
       },
       {
         "slug": "rocking-horse-ornament-04",
@@ -387,7 +387,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-horse-04.jpeg",
-        "stock": 1
+        "stock": 0
       }
     ]
   }

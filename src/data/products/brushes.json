@@ -2,33 +2,33 @@
   {
     "slug": "small-brush",
     "name": "Small Brush",
-    "price": 2100,
+    "price": 900,
     "description": "Small brush.",
-    "stock": 2,
-    "image": "/products/brushes/white-background.jpg"
+    "stock": 8,
+    "image": "/products/brushes/brushes-general.jpg"
   },
   {
     "slug": "medium-brush",
     "name": "Medium Brush",
-    "price": 2100,
+    "price": 900,
     "description": "Medium brush.",
-    "stock": 6,
-    "image": "/products/brushes/white-background.jpg"
+    "stock": 4,
+    "image": "/products/brushes/brushes-general.jpg"
   },
   {
     "slug": "large-brush",
     "name": "Large Brush",
-    "price": 2600,
+    "price": 900,
     "description": "Large brush.",
-    "stock": 1,
-    "image": "/products/brushes/white-background.jpg"
+    "stock": 8,
+    "image": "/products/brushes/brushes-general.jpg"
   },
   {
     "slug": "brush-set-two",
     "name": "Set of Two",
-    "price": 5700,
+    "price": 1600,
     "description": "Set of two brushes in different sizes.",
-    "image": "/products/brushes/white-background.jpg",
+    "image": "/products/brushes/brushes-general.jpg",
     "options": {
       "label": "Brush",
       "count": 2,
@@ -42,9 +42,9 @@
   {
     "slug": "brush-set-tree",
     "name": "Set of Three",
-    "price": 5700,
+    "price": 2000,
     "description": "Set of three brushes in different sizes..",
-    "image": "/products/brushes/white-background.jpg",
+    "image": "/products/brushes/brushes-general.jpg",
     "options": {
       "label": "Brush",
       "count": 3,

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type CSSProperties } from "react";
 import BrushCare from "@/components/BrushCare";
+import BrushShop from "@/components/BrushShop";
 import SnowBackground from "@/components/SnowBackground";
 import SortedProductList from "@/components/SortedProductList";
 import { hasSnow } from "@/lib/products";
@@ -35,6 +36,18 @@ async function Collection({ params }: Pick<PageProps<"/shop/[collection]">, "par
 
   const products = await catalogue.listProducts({ collection: collection.slug });
 
+  // The brushes are shown as one product: photos, then a choice of single brush
+  // or set, and the sizes (see BrushShop)
+  if (collection.slug === "brushes") {
+    return (
+      <div className="collection collection--brushes">
+        <Link href="/shop">&larr; Back to shop</Link>
+        <BrushShop name={collection.name} description={collection.description} products={products} />
+        <BrushCare />
+      </div>
+    );
+  }
+
   // --count lets the section narrow to fit when there are fewer products than fit in a row
   return (
     <div className={`collection collection--${collection.slug}`} style={{ "--count": products.length } as CSSProperties}>
@@ -45,7 +58,6 @@ async function Collection({ params }: Pick<PageProps<"/shop/[collection]">, "par
         <p>{collection.description}</p>
       </header>
       <SortedProductList products={products} />
-      {collection.slug === "brushes" && <BrushCare />}
     </div>
   );
 }

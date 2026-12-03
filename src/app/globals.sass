@@ -712,11 +712,198 @@ main:has(> .product-page:not([style*="display: none"]))
   // Centred, extending past the text column equally on both sides
   margin-left: calc((100% - var(--width)) / 2)
 
-// Brushes: 3 cards in the top row and 2 below on wide screens, instead of 4 + 1.
-// Same card size as the other collections, only fewer per row.
-@media (min-width: 1101px)
-  .collection--brushes
-    --shown: min(var(--count, 3), 3)
+// Brushes: one product (see BrushShop), as wide as 3 cards would be
+.collection--brushes
+  --shown: min(3, var(--columns))
+
+  > .brush-shop
+    margin-top: 16px
+
+// The brush photos are portrait, shown whole-width and cropped to 3:4
+// The frame takes the shape of the photo showing (--ratio, set by BrushPhotos):
+// portrait for the brushes, landscape for the practice sheet
+.brush-photos .carousel__track
+  aspect-ratio: var(--ratio)
+
+// Above the brushes' hover bands, which can reach under them
+.brush-photos .carousel__arrow
+  z-index: 3
+
+.brush-photos__slide
+  position: relative
+  overflow: hidden
+
+  .photo-enlarge
+    position: absolute
+    inset: 0
+
+  img
+    object-fit: cover
+
+// The enlarged brush photos: a frame shaped like the photo showing (--ratio,
+// set by BrushPhotos), as large as fits, whose track can be swiped sideways
+// like the small one
+.brush-lightbox
+  width: min(90vw, 1100px, (100dvh - 128px) * var(--ratio))
+  background: none
+
+  .carousel__track
+    height: 100%
+    border-radius: 0
+
+  // Above the frame's silver edge
+  .carousel__arrow
+    z-index: 3
+
+.brush-lightbox__slide
+  position: relative
+  flex: 0 0 100%
+  scroll-snap-align: start
+
+  img
+    object-fit: cover
+
+// The slides measure their width, so a brush's band can be sized in cqw
+.brush-photos__slide,
+.brush-lightbox__slide
+  container-type: inline-size
+
+// A brush in the close-up photo (see Spots in BrushPhotos): a point at its tip,
+// with a band along the brush that names it on hover, tap or focus
+.brush-spot
+  position: absolute
+  z-index: 2
+  width: 0
+  height: 0
+
+.brush-spot__band
+  position: absolute
+  left: 0
+  top: 0
+  width: var(--length)
+  // About the brush's own thickness (or a group's), so neighbours don't overlap
+  height: var(--thickness)
+  transform-origin: 0 0
+  // Centred on the line from the tip, then turned to lie along the brush
+  transform: rotate(var(--angle)) translateY(-50%)
+  border-radius: 999px
+  cursor: help
+  outline: none
+  transition: background-color 0.2s ease
+
+.brush-spot__label
+  position: absolute
+  // Just left of the tip, level with it
+  right: 10px
+  top: 0
+  translate: 0 -50%
+  padding: 2px 10px
+  background: var(--surface)
+  color: var(--ink)
+  font-size: 0.9rem
+  white-space: nowrap
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25)
+  opacity: 0
+  pointer-events: none
+  transition: opacity 0.2s ease
+
+// For a brush whose tip is at the photo's edge: above the brush, a little along it
+.brush-spot--label-above .brush-spot__label
+  right: auto
+  left: 10cqw
+  top: -1cqw
+  translate: 0 -100%
+
+.brush-spot:has(.brush-spot__band:hover, .brush-spot__band:focus-visible, .brush-spot__band:focus)
+  .brush-spot__band
+    background: rgb(255 255 255 / 0.18)
+
+  .brush-spot__label
+    opacity: 1
+
+// The hint at the top of the close-up: "Hover" with a mouse, "Tap" on touch
+.brush-spots__hint
+  position: absolute
+  z-index: 2
+  top: 10px
+  left: 50%
+  translate: -50% 0
+  margin: 0
+  padding: 3px 12px
+  background: color-mix(in srgb, var(--surface) 85%, transparent)
+  color: var(--ink)
+  font-size: 0.8rem
+  white-space: nowrap
+  pointer-events: none
+
+.brush-spots__hint-touch
+  display: none
+
+@media (hover: none)
+  .brush-spots__hint-hover
+    display: none
+
+  .brush-spots__hint-touch
+    display: inline
+
+// A landscape photo (the practice sheet) shown whole, on white like its paper
+.brush-photos__slide--whole
+  background: #fff
+
+  img
+    object-fit: contain
+
+// "Brushes come with a pouch and practice sheet", set apart from the description
+.brush-shop__includes
+  font-style: italic
+
+// A row of outlined buttons picking one option, e.g. Single brush / Set of Two
+.choices
+  margin: 0 0 16px
+  padding: 0
+  border: 0
+
+  legend
+    margin-bottom: 6px
+    padding: 0
+    font-size: 0.9rem
+
+.choices__options
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+
+.choices__option
+  padding: 6px 14px
+  border: 1px solid currentColor
+  color: var(--ink)
+  font-size: 0.95rem
+  letter-spacing: 0.02em
+  cursor: pointer
+  transition: background-color 0.2s ease, color 0.2s ease
+
+  // The radio itself is hidden; the outlined label shows the choice
+  input
+    position: absolute
+    opacity: 0
+    pointer-events: none
+
+  &:has(input:checked)
+    background: var(--ink)
+    color: var(--badge-text)
+
+  &:has(input:focus-visible)
+    outline: 2px solid var(--nav-current)
+    outline-offset: 2px
+
+  &:hover:not(:has(input:checked, input:disabled))
+    background: color-mix(in srgb, var(--ink) 12%, transparent)
+
+.choices__option--sold-out
+  opacity: 0.5
+  border-style: dashed
+  text-decoration: line-through
+  cursor: not-allowed
 
 // A flex row rather than a grid so that a last row that isn't full sits in the middle
 .product-grid
@@ -1329,10 +1516,8 @@ html:has(.lightbox[open])
 
 // Care guide at the end of the Brushes page (see BrushCare)
 .brush-care
-  // Centred between the products and the footer: the same space as below it
-  // (the page's bottom space + the footer's top margin), less the product
-  // grid's own 32px bottom margin
-  margin-top: calc(var(--page-bottom) + 0.875rem - 32px)
+  // Close below the brushes, so it reads as part of them
+  margin-top: 48px
 
   > :last-child
     margin-bottom: 0

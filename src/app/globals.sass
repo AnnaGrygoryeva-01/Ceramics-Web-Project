@@ -32,8 +32,8 @@
   --nav-top: 24px
   --nav-height: 48px
   // Space at the bottom of every page, see main
-  --page-bottom: 160px
-  // Corner images are about 2:3; fit them to the width but keep them under ~65% of the screen height
+  --page-bottom: 64px
+  // The width the corner flowers had: the cart icon is still placed by it
   --corner-width: min(24.5vw, 43vh)
 
 *, *::before, *::after
@@ -108,7 +108,6 @@ main, footer
 main
   flex: 1
   padding-top: 32px
-  // Leave room so the bottom of the page isn't hidden behind the corner flowers
   padding-bottom: var(--page-bottom)
 
 footer
@@ -179,17 +178,18 @@ footer
 // the outer links as the links are from each other. `width: 0` stops the image's
 // natural size from stretching the nav; min-width then sets the real width.
 // Pulled up so the links sit inside it, just above its horizontal line.
+// The brace image is only used for its shape, filled with the ink colour like
+// the nav links: navy by day, light at night
 .top-bar__brace
+  display: block
   width: 0
   min-width: calc(100% + 2 * var(--nav-gap))
   max-width: calc(100vw - 32px)
-  height: auto
+  aspect-ratio: var(--brace-ratio)
   margin-top: -43px
+  background: var(--ink)
+  mask: var(--brace) center / 100% 100% no-repeat
   pointer-events: none
-
-  // The brace is drawn in a dark line; turn it light against the night sky
-  :root[data-theme="night"] &
-    filter: invert(1) brightness(0.9)
 
 // Vertically centred on the nav, horizontally on the vine of the bottom-right corner flower.
 // Positioned against .site-header, which spans the full page width.
@@ -380,38 +380,11 @@ footer
     overflow: hidden
 
 // Decorations
-.corner,
 .snow
   position: fixed
   z-index: 0
   height: auto
   pointer-events: none
- 
-
-.corner
-  bottom: 0
-  width: var(--corner-width)
-
-.corner--left
-  left: 0
-
-.corner--right
-  right: 0
-
-// Christmas pages have the snow instead, so the flowers fade out quickly as the
-// page opens. An animation rather than a transition, so it also runs on a direct
-// page load. They come straight back when leaving.
-body:has(.snow:not(.snow--hidden)) .corner
-  animation: corner-fade-out 0.5s ease forwards
-
-@keyframes corner-fade-out
-  to
-    opacity: 0
-
-@media (prefers-reduced-motion: reduce)
-  body:has(.snow:not(.snow--hidden)) .corner
-    animation: none
-    opacity: 0
 
 // Christmas collection only. On narrow screens keep it tall and crop the sides
 // instead of letting it shrink to a thin strip (image is 4269 x 1269).
@@ -1306,13 +1279,6 @@ main:has(> .product-page:not([style*="display: none"]))
   &::backdrop
     background: transparent
 
-// iPads and computers: a product photo enlarged to half the size a phone gets,
-// so it doesn't fill the screen
-@media (min-width: 561px)
-  .lightbox--blur .lightbox__frame--photo img
-    max-width: min(45vw, 550px)
-    max-height: calc((100dvh - 128px) / 2)
-
 // On a product page the page itself blurs behind the photo
 .lightbox--blur::backdrop
   background: rgb(13 45 94 / 0.25)
@@ -1445,15 +1411,19 @@ html:has(.lightbox[open])
     outline: 2px solid var(--nav-current)
     outline-offset: 4px
 
+// Stays still while the card inside turns, so it holds the hover (see CollectionCards)
+.collection-card__frame
+  aspect-ratio: 4 / 5
+
 .collection-card__flip
   position: relative
-  aspect-ratio: 4 / 5
+  height: 100%
   transform-style: preserve-3d
   transition: transform 0.6s ease
   // Perspective in the transform, so each card flips around its own centre
   transform: perspective(1000px) rotateY(0)
 
-  &:hover,
+  .collection-card__frame:hover &,
   .collection-card:focus-visible &
     transform: perspective(1000px) rotateY(180deg)
 
@@ -1495,7 +1465,7 @@ html:has(.lightbox[open])
   .collection-card__flip
     transition: none
 
-    &:hover,
+    .collection-card__frame:hover &,
     .collection-card:focus-visible &
       transform: none
 
@@ -1628,15 +1598,10 @@ html:has(.lightbox[open])
   .product-grid
     row-gap: 40px
 
-// Phones: no corner flowers, so less space is kept for them at the bottom. The
-// width stays set, as the cart icon is placed by it.
+// Phones: the cart icon is placed by --corner-width (the corner flowers' old width)
 @media (max-width: 560px)
   :root
     --corner-width: min(32vw, 43vh)
-    --page-bottom: 64px
-
-  .corner
-    display: none
 
 // Phones: one card per row. Capped in width so the photo doesn't fill the whole
 // screen height, and the button spans the card for an easier tap.
@@ -1662,16 +1627,8 @@ html:has(.lightbox[open])
       padding: 10px 16px
 
 // Christmas collection: the title and description centred at the top, then the
-// products seen through one large old window, each in its own white pane. The
-// window is rebuilt from pieces of one picture (public/decorations) so it fits
-// any number of panes: the grid's border is the outer frame, and each pane draws
-// the bar to its right and the snowy rail below it into the gaps. A grid rather
-// than a flex row, so empty panes at the end still sit in the window.
+// products as plain cards, like the other collections
 .collection.collection--christmas-collection
-  // Bar width. The frame pieces are drawn at --k times their size so the outer
-  // frame stays in proportion to bars this wide (the bar picture is 27px wide).
-  --gap: 18px
-  --k: calc(18 / 27)
   display: flex
   flex-direction: column
 
@@ -1694,240 +1651,3 @@ html:has(.lightbox[open])
       margin: 4px auto 0
       font-style: italic
       font-size: 1.05rem
-
-  .product-grid
-    display: grid
-    grid-template-columns: repeat(var(--shown), minmax(0, 1fr))
-    gap: var(--gap)
-    // The outer frame, stretched around the panes. Slice sizes are in the
-    // picture's pixels: top rail, right post, sill, left post.
-    border: solid transparent
-    border-width: calc(89px * var(--k)) calc(78px * var(--k)) calc(52px * var(--k)) calc(83px * var(--k))
-    border-image: url("/decorations/window-frame-52be7aaf.png") 89 78 52 83 stretch
-    // Clips the bars and rails of the last column and row, so the frame shows instead
-    overflow: hidden
-
-    > *
-      width: auto
-
-  // A pane: photo at the top, then the name, price and button on the colour of
-  // the snow below (sampled from the rail picture), so they read as one drift.
-  // The same dark ink in both themes, so it reads on the snow.
-  .product-card
-    --snow: #deeafb
-    --ink: #0d2d5e
-    --badge-text: var(--snow)
-    --surface: var(--snow)
-    position: relative
-    // The text is spaced with margins
-    gap: 0
-    // Room for the rail's snow, which covers the bottom of the pane
-    --pane-bottom: 18px
-    padding-bottom: var(--pane-bottom)
-    background: var(--snow)
-    color: var(--ink)
-    text-align: center
-    // Set back into the frame
-    box-shadow: inset 0 0 0 1px rgb(13 45 94 / 0.25), 0 1px 0 rgb(255 255 255 / 0.6)
-
-    .product-image,
-    .carousel__track
-      border-radius: 0
-
-    h3
-      margin: 8px 0 4px
-      padding: 0 10px
-      font-size: 1rem
-
-    > .add-to-cart,
-    > .cart-stepper
-      border-radius: 6px
-
-    > .add-to-cart
-      padding: 4px 16px
-      font-size: 0.85rem
-
-    // The dots sit on the photo, so a carousel takes no more height than a
-    // single photo and the names line up across the window
-    .carousel__dots
-      position: absolute
-      inset: auto 0 8px
-      margin: 0
-
-      button
-        border-color: #fff
-        background: rgb(255 255 255 / 0.35)
-        box-shadow: 0 0 2px rgb(0 0 0 / 0.5)
-
-        &[aria-current]
-          background: #fff
-
-    .carousel .carousel__arrow
-      top: 50%
-
-    // The bar to the right, down past the rail and over the crossing
-    &::before
-      content: ""
-      position: absolute
-      top: 0
-      bottom: calc(-1 * var(--gap))
-      left: 100%
-      width: var(--gap)
-      z-index: 2
-      background: url("/decorations/window-bar-75e4fdbc.png") 0 0 / 100% auto repeat-y
-      pointer-events: none
-
-    // The rail below, with this pane's mound of snow over its bottom edge. One
-    // pane's worth, stretched to the pane's width. The picture is 41px tall, of
-    // which the wood is the bottom 24px.
-    &::after
-      content: ""
-      position: absolute
-      left: 0
-      right: 0
-      bottom: calc(-1 * var(--gap))
-      height: calc(var(--gap) * 41 / 24)
-      z-index: 1
-      // The panel's colour fades into the top of the mound, hiding its outline,
-      // so the panel and the snow read as one drift
-      background: linear-gradient(var(--snow) 15%, transparent 38%), url("/decorations/window-rail-0b11ec9a.png") 0 0 / 100% 100% no-repeat
-      pointer-events: none
-
-  // The price and button share the bottom row, centred as a pair, so the pane
-  // is shorter. Everything else spans the full width. The name's row takes any
-  // spare height, so the bottom rows line up across the window.
-  .product-card
-    display: grid
-    grid-template-columns: 1fr auto auto 1fr
-    grid-template-rows: auto 1fr auto
-    column-gap: 12px
-
-    > *
-      grid-column: 1 / -1
-
-    // Every row given
-    > :first-child
-      grid-row: 1
-
-    h3
-      grid-row: 2
-      align-self: start
-
-    .product-card__price
-      grid-row: 3
-      grid-column: 2
-      align-self: center
-
-    > .add-to-cart,
-    > .cart-stepper
-      grid-row: 3
-      grid-column: 3
-      align-self: center
-
-// A pane whose button is wider, as it says what's in the cart ("− 2 in your
-// cart +", or "Add to cart (3 in your cart)"), puts the price above it, as on
-// narrower screens, so it doesn't push the pane wider than the window
-// (Narrower screens always do: see below.)
-@media (min-width: 901px)
-  .collection.collection--christmas-collection .product-card:has(> .cart-stepper, > .add-to-cart--with-count)
-    grid-template-rows: auto 1fr auto auto
-    row-gap: 0
-
-    .product-card__price
-      grid-column: 1 / -1
-      justify-self: center
-      margin-bottom: 6px
-
-    > .add-to-cart,
-    > .cart-stepper
-      grid-row: 4
-      grid-column: 1 / -1
-      justify-self: center
-      max-width: calc(100% - 12px)
-
-    // As tall as the Add to cart button, so the prices line up across the window
-    > .cart-stepper
-      font-size: 0.85rem
-
-      span
-        white-space: normal
-        text-align: center
-
-      button
-        padding: 4px 12px
-
-// Tablets: still four panes a row, a little smaller, with a thinner frame and bars
-@media (max-width: 1100px)
-  .collection.collection--christmas-collection
-    --columns: 4
-    --gap: 12px
-    --k: calc(12 / 27)
-
-    .product-card h3
-      font-size: 0.95rem
-
-// Up to portrait tablets the panes are too narrow for the price and button side
-// by side, so the price goes above the button
-@media (max-width: 900px)
-  .collection.collection--christmas-collection .product-card
-    max-width: none
-    grid-template-columns: minmax(0, 1fr)
-    grid-template-rows: auto 1fr auto auto
-    row-gap: 0
-    --pane-bottom: 14px
-
-    h3
-      margin-bottom: 6px
-      padding: 0 6px
-      font-size: 0.9rem
-
-    .product-card__price
-      margin-bottom: 6px
-
-    .product-card__price,
-    > .add-to-cart,
-    > .cart-stepper
-      grid-column: 1
-      justify-self: center
-
-    > .add-to-cart,
-    > .cart-stepper
-      grid-row: 4
-
-    > .add-to-cart
-      padding: 4px 12px
-      font-size: 0.8rem
-
-    // Wider than the button: spans the pane, its text wrapping if need be
-    > .cart-stepper
-      justify-self: stretch
-      margin: 0 6px
-      font-size: 0.75rem
-      line-height: 1.2
-      text-align: center
-
-      span
-        white-space: normal
-
-      button
-        padding: 4px 8px
-
-// Phones: two panes a row, with a thinner frame still and smaller carousel arrows
-@media (max-width: 560px)
-  .collection.collection--christmas-collection
-    --columns: 2
-    --gap: 10px
-    --k: calc(10 / 27)
-
-    // Wider than the page's text, out into most of its side padding, so the
-    // photos are bigger
-    .product-grid
-      margin-inline: -10px
-
-    .carousel__arrow
-      width: 24px
-      height: 24px
-
-      svg
-        width: 14px
-        height: 14px

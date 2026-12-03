@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import { CartIcon, InstagramIcon, MenuIcon } from './HeaderIcons'
 import ThemeToggle from './ThemeToggle'
@@ -67,12 +67,11 @@ export default function HeaderView ({ cartCount, isActive, menuOpen, onToggleMen
             </Link>
           ))}
         </div>
-        <Image
+        {/* The brace's shape filled with the ink colour (see .top-bar__brace) */}
+        <span
           className='top-bar__brace'
-          src={brace}
-          alt=''
           aria-hidden='true'
-          sizes='700px'
+          style={{ '--brace': `url(${brace.src})`, '--brace-ratio': brace.width / brace.height } as CSSProperties}
         />
         {/* The header's own switch and Instagram link are hidden on phones, so they
             live in the menu there, one above the other */}

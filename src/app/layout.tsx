@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import CornerDecorations from '@/components/CornerDecorations'
 import Link from 'next/link'
 import Header from '@/components/Header'
 import { applyThemeScript } from '@/lib/theme'
@@ -20,7 +19,6 @@ export default function RootLayout ({ children }: LayoutProps<'/'>) {
         <script dangerouslySetInnerHTML={{ __html: applyThemeScript }} />
       </head>
       <body>
-        <CornerDecorations />
         <Header />
         <main>{children}</main>
         <footer>

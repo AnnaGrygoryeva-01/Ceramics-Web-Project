@@ -5,6 +5,9 @@ import { createJsonCatalogueReader } from "./adapters/json/catalogue-reader";
 import { createDatabase } from "./adapters/libsql/client";
 import { createOrderStore } from "./adapters/libsql/order-store";
 import { createWaitlistStore } from "./adapters/libsql/waitlist-store";
+import { createResendMailer } from "./adapters/resend/mailer";
+import { oneClickUnsubscribeUrl, unsubscribeUrl } from "./application/unsubscribe";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { createStripeGateway } from "./adapters/stripe/payment-gateway";
 
 // The catalogue comes from the JSON files, so browsing the shop needs no database
@@ -30,6 +33,42 @@ let orderStore: ReturnType<typeof createOrderStore> | undefined;
 export function getOrderStore() {
   orderStore ??= createOrderStore(getDatabase());
   return orderStore;
+}
+
+// Emails to customers, from Resend. Null without RESEND_API_KEY, so the site still
+// works (nothing is emailed). Resend's test sender only delivers to the Resend
+// account's own address: set CONTACT_FROM once the shop's domain is verified.
+// Also null without UNSUBSCRIBE_SECRET: every email carries an unsubscribe link,
+// and those can't be made without it.
+export function getMailer() {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return null;
+  if (!process.env.UNSUBSCRIBE_SECRET) {
+    console.error("UNSUBSCRIBE_SECRET is not set, so no emails are sent");
+    return null;
+  }
+  return createResendMailer({
+    apiKey,
+    from: process.env.CONTACT_FROM || "Anna Gry Ceramics <onboarding@resend.dev>",
+  });
+}
+
+// How emails to customers sign off and where replies go
+export const shopDetails = {
+  name: "Anna Gry Ceramics",
+  url: process.env.SITE_URL || "https://annagryceramics.com",
+  replyTo: CONTACT_EMAIL,
+};
+
+// Signs unsubscribe links. Changing it makes the links in emails already sent stop working.
+export const getUnsubscribeSecret = () => required("UNSUBSCRIBE_SECRET");
+
+export function unsubscribeLinks(email: string) {
+  const secret = getUnsubscribeSecret();
+  return {
+    page: unsubscribeUrl(shopDetails.url, secret, email),
+    oneClick: oneClickUnsubscribeUrl(shopDetails.url, secret, email),
+  };
 }
 
 let waitlistStore: ReturnType<typeof createWaitlistStore> | undefined;

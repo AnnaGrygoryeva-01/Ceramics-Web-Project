@@ -12,6 +12,9 @@ let ip = "1.2.3.4";
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": `${ip}, 10.0.0.1` }) }));
 vi.mock("@/server/composition", () => ({
   getWaitlistStore: () => ({ join }),
+  getMailer: () => null,
+  unsubscribeLinks: () => ({ page: "https://example.com/unsubscribe", oneClick: "https://example.com/api/unsubscribe" }),
+  shopDetails: { name: "Shop", url: "https://example.com", replyTo: "shop@example.com" },
   catalogueReader: { getCollection: async (slug: string) => collections[slug] ?? null },
 }));
 
@@ -31,7 +34,7 @@ let visitor = 0;
 beforeEach(() => {
   // A new visitor each test, so the per-visitor limit doesn't carry over
   ip = `1.2.3.${++visitor}`;
-  join.mockResolvedValue(undefined);
+  join.mockResolvedValue({ added: true });
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {

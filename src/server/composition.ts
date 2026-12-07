@@ -4,6 +4,7 @@ import shippingRates from "@/data/shipping.json";
 import { createJsonCatalogueReader } from "./adapters/json/catalogue-reader";
 import { createDatabase } from "./adapters/libsql/client";
 import { createOrderStore } from "./adapters/libsql/order-store";
+import { createWaitlistStore } from "./adapters/libsql/waitlist-store";
 import { createStripeGateway } from "./adapters/stripe/payment-gateway";
 
 // The catalogue comes from the JSON files, so browsing the shop needs no database
@@ -15,15 +16,28 @@ function required(name: string) {
   return value;
 }
 
+let database: ReturnType<typeof createDatabase> | undefined;
+
+function getDatabase() {
+  database ??= createDatabase({ url: required("DATABASE_URL"), authToken: process.env.DATABASE_TOKEN || undefined });
+  return database;
+}
+
 let orderStore: ReturnType<typeof createOrderStore> | undefined;
 
 // Orders, and the stock they hold. On its own so the shop pages can show stock
 // without Stripe's keys.
 export function getOrderStore() {
-  orderStore ??= createOrderStore(
-    createDatabase({ url: required("DATABASE_URL"), authToken: process.env.DATABASE_TOKEN || undefined }),
-  );
+  orderStore ??= createOrderStore(getDatabase());
   return orderStore;
+}
+
+let waitlistStore: ReturnType<typeof createWaitlistStore> | undefined;
+
+// Emails of people waiting for a collection's pieces
+export function getWaitlistStore() {
+  waitlistStore ??= createWaitlistStore(getDatabase());
+  return waitlistStore;
 }
 
 function createServices() {

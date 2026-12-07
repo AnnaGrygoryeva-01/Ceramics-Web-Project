@@ -1492,6 +1492,108 @@ html:has(.lightbox[open])
   font-style: italic
   text-align: center
 
+// Waitlist at the end of a collection page (see WaitlistForm): centred, the
+// email and button side by side, then the promo tick
+.waitlist
+  position: relative
+  max-width: 560px
+  margin: 48px auto 0
+  text-align: center
+
+  h2
+    margin-bottom: 4px
+
+.waitlist__intro
+  margin: 0 0 4px
+  text-align: center
+
+// Right under "Coming soon", which already leaves the space
+.coming-soon + .waitlist
+  margin-top: -32px
+
+.waitlist__form
+  display: flex
+  flex-direction: column
+  gap: 12px
+  text-align: left
+
+.waitlist__row
+  display: flex
+  align-items: end
+  gap: 12px
+
+  .button
+    flex: none
+    // As tall as the email field
+    padding-block: 11px
+
+.waitlist__promo
+  display: flex
+  align-items: start
+  gap: 8px
+  font-size: 0.9rem
+  cursor: pointer
+
+  // Drawn like the email field rather than the browser's white box: outlined in
+  // the ink colour on the same tint, filled with ink and a tick when checked
+  input
+    flex: none
+    display: grid
+    place-items: center
+    width: 18px
+    height: 18px
+    margin: 2px 0 0
+    appearance: none
+    border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent)
+    background: color-mix(in srgb, var(--surface) 35%, transparent)
+    cursor: pointer
+    transition: border-color 0.2s ease, background-color 0.2s ease
+
+    &::after
+      content: ""
+      width: 5px
+      height: 10px
+      margin-top: -2px
+      border: solid var(--badge-text)
+      border-width: 0 2px 2px 0
+      rotate: 45deg
+      opacity: 0
+
+    &:hover
+      border-color: var(--ink)
+
+    &:checked
+      border-color: var(--ink)
+      background: var(--ink)
+
+      &::after
+        opacity: 1
+
+    &:focus-visible
+      outline: 2px solid var(--nav-current)
+      outline-offset: 2px
+
+.waitlist__privacy
+  margin: 0
+  font-size: 0.8rem
+  opacity: 0.8
+
+  // Underlined, as links have no underline elsewhere on the site
+  a
+    text-decoration: underline
+    text-underline-offset: 2px
+
+    &:hover
+      color: var(--nav-current)
+
+.waitlist__joined
+  margin: 0
+
+@media (max-width: 560px)
+  .waitlist__row
+    flex-direction: column
+    align-items: stretch
+
 // Care guide at the end of the Brushes page (see BrushCare)
 .brush-care
   // Close below the brushes, so it reads as part of them

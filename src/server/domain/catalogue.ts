@@ -4,7 +4,12 @@ export type Collection = {
   description: string
   image?: string // Card photo on the Shop page, a path inside /public
   comingSoon?: boolean // Its page says "Coming soon" and its products aren't sold yet
+  waitlist?: boolean // Its page ends with "More coming soon, join the waitlist"
 }
+
+// Whether a collection's page asks people to join its waitlist: a collection
+// that's coming soon always does
+export const hasWaitlist = (collection: Collection) => !!(collection.comingSoon || collection.waitlist)
 
 // Lets the customer pick other products several times, e.g. the size of each
 // brush in a set. Such a product has no stock of its own: each pick uses up the

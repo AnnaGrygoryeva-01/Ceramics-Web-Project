@@ -58,3 +58,20 @@ export const orderItemPicks = sqliteTable(
     foreignKey({ columns: [t.orderId, t.lineNo], foreignColumns: [orderItems.orderId, orderItems.lineNo] }),
   ],
 );
+
+// People who asked to hear when more of a collection's pieces are ready (the
+// waitlist on a collection page). One row per email and collection: joining the
+// same list again only adds consent to promo emails, never takes it away (that's
+// for an unsubscribe).
+export const waitlist = sqliteTable(
+  "waitlist",
+  {
+    email: text().notNull(), // Lower-cased, so the same address can't sign up twice
+    collection: text().notNull(), // Collection slug
+    // Ticked "send me news and offers": promo emails, beyond the waitlist's own
+    promoEmails: integer("promo_emails", { mode: "boolean" }).notNull().default(false),
+    promoConsentAt: integer("promo_consent_at", { mode: "timestamp_ms" }), // When they ticked it
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.email, t.collection] })],
+);

@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <div className="text-page">
       <h1>Privacy</h1>
-      <p>Last updated: 13 November 2026</p>
+      <p>Last updated: 7 December 2026</p>
 
       <p>
         This shop is run by me, Anna Grygoryeva, a ceramicist based in the UK. This page explains what personal
@@ -33,6 +33,10 @@ export default function PrivacyPage() {
         <strong>When you send a message:</strong> your name, email address and your message.
       </p>
       <p>
+        <strong>When you join a waitlist:</strong> your email address, which collection you&rsquo;re waiting for, and
+        whether you ticked the box to also get news and offers.
+      </p>
+      <p>
         I don&rsquo;t ask for more than I need, I don&rsquo;t create accounts, and I don&rsquo;t use analytics or
         advertising trackers.
       </p>
@@ -48,7 +52,15 @@ export default function PrivacyPage() {
       <p>
         To keep records of sales, which the law requires for tax and accounting.
       </p>
-      <p>I don&rsquo;t send marketing emails, and I never sell your information.</p>
+      <p>
+        To email you when new pieces in a collection you&rsquo;re waiting for are ready, because you asked me to by
+        joining its waitlist.
+      </p>
+      <p>
+        To send you news and offers, only if you ticked the box for them. This is based on your consent, which you can
+        withdraw at any time by replying to any of these emails or contacting me, and I&rsquo;ll stop.
+      </p>
+      <p>I never sell your information.</p>
 
       <h2>Who I share it with</h2>
       <p>Only the companies that help me run the shop, and only what they need:</p>
@@ -63,7 +75,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>DigitalOcean</strong> hosts this website in London, and <strong>Turso</strong> stores order records
-          in a database in Ireland.
+          and waitlist emails in a database in Ireland.
         </li>
       </ul>
       <p>
@@ -75,7 +87,9 @@ export default function PrivacyPage() {
       <p>
         Order records are kept for 6 years after the end of the tax year of the sale, as HMRC requires. Messages are
         deleted once they&rsquo;ve been dealt with, and no later than 12 months after my last reply, unless they
-        relate to an order.
+        relate to an order. Waitlist emails are kept until the pieces you&rsquo;re waiting for are ready and
+        I&rsquo;ve let you know, or until you ask me to remove you. If you agreed to news and offers, your email is
+        kept for those until you unsubscribe.
       </p>
 
       <h2>Cookies and your browser</h2>

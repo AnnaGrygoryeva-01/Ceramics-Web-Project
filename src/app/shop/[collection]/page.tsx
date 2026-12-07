@@ -6,7 +6,8 @@ import BrushCare from "@/components/BrushCare";
 import BrushShop from "@/components/BrushShop";
 import SnowBackground from "@/components/SnowBackground";
 import SortedProductList from "@/components/SortedProductList";
-import { hasSnow } from "@/lib/products";
+import WaitlistForm from "@/components/WaitlistForm";
+import { hasSnow, hasWaitlist } from "@/lib/products";
 import { getCatalogue } from "@/server/catalogue";
 
 export async function generateMetadata({
@@ -46,6 +47,7 @@ async function Collection({ params }: Pick<PageProps<"/shop/[collection]">, "par
           <p>{collection.description}</p>
         </header>
         <p className="coming-soon">Coming soon</p>
+        <WaitlistForm collection={collection.slug} />
       </div>
     );
   }
@@ -72,6 +74,7 @@ async function Collection({ params }: Pick<PageProps<"/shop/[collection]">, "par
         <p>{collection.description}</p>
       </header>
       <SortedProductList products={products} />
+      {hasWaitlist(collection) && <WaitlistForm collection={collection.slug} heading="More products coming soon" />}
     </div>
   );
 }

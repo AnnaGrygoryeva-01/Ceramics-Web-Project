@@ -13,7 +13,7 @@ type Props = {
 export default function ProductImage({ product, sizes, className, priority }: Props) {
   return (
     <div className={["product-image", className].filter(Boolean).join(" ")}>
-      <PhotoOrPlaceholder src={product.image} alt={product.name} sizes={sizes} priority={priority} />
+      <PhotoOrPlaceholder src={product.image} alt={product.alt ?? product.name} sizes={sizes} priority={priority} />
     </div>
   );
 }

@@ -5,7 +5,8 @@
     "price": 900,
     "description": "Small brush.",
     "stock": 8,
-    "image": "/products/brushes/brushes-general.jpg"
+    "image": "/products/brushes/brushes-general.jpg",
+    "alt": "Petrykivka brushes with dark hair tips, black thread bindings and bamboo handles, on linen pouches"
   },
   {
     "slug": "medium-brush",
@@ -13,7 +14,8 @@
     "price": 900,
     "description": "Medium brush.",
     "stock": 4,
-    "image": "/products/brushes/brushes-general.jpg"
+    "image": "/products/brushes/brushes-general.jpg",
+    "alt": "Petrykivka brushes with dark hair tips, black thread bindings and bamboo handles, on linen pouches"
   },
   {
     "slug": "large-brush",
@@ -21,7 +23,8 @@
     "price": 900,
     "description": "Large brush.",
     "stock": 8,
-    "image": "/products/brushes/brushes-general.jpg"
+    "image": "/products/brushes/brushes-general.jpg",
+    "alt": "Petrykivka brushes with dark hair tips, black thread bindings and bamboo handles, on linen pouches"
   },
   {
     "slug": "brush-set-two",
@@ -29,6 +32,7 @@
     "price": 1600,
     "description": "Set of two brushes in different sizes.",
     "image": "/products/brushes/brushes-general.jpg",
+    "alt": "Petrykivka brushes with dark hair tips, black thread bindings and bamboo handles, on linen pouches",
     "options": {
       "label": "Brush",
       "count": 2,
@@ -45,6 +49,7 @@
     "price": 2000,
     "description": "Set of three brushes in different sizes..",
     "image": "/products/brushes/brushes-general.jpg",
+    "alt": "Petrykivka brushes with dark hair tips, black thread bindings and bamboo handles, on linen pouches",
     "options": {
       "label": "Brush",
       "count": 3,

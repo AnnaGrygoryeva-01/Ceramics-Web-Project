@@ -636,20 +636,36 @@ main:has(> .product-page:not([style*="display: none"]))
 .carousel__dots
   display: flex
   justify-content: center
-  gap: 6px
-  margin-top: 8px
+  margin-top: 0
 
+  // Each dot's tap area is 22px square (24 counting the 1px it shares with
+  // its neighbours' gap), as touch targets should be, while the dot drawn
+  // inside it stays 8px, so the dots look as they did
   button
-    width: 8px
-    height: 8px
+    display: grid
+    place-items: center
+    width: 22px
+    height: 22px
+    margin: 0 1px
     padding: 0
-    border: 1px solid var(--ink)
-    border-radius: 50%
-    background: transparent
+    border: 0
+    background: none
     cursor: pointer
 
-    &[aria-current]
+    &::before
+      content: ""
+      width: 8px
+      height: 8px
+      box-sizing: border-box
+      border: 1px solid var(--ink)
+      border-radius: 50%
+
+    &[aria-current]::before
       background: var(--ink)
+
+    &:focus-visible
+      outline: 2px solid var(--nav-current)
+      outline-offset: -4px
 
 .carousel__sold
   position: absolute
@@ -897,11 +913,11 @@ main:has(> .product-page:not([style*="display: none"]))
   flex-direction: column
   gap: 8px
 
-  h3,
+  .product-card__name,
   p
     margin: 0
 
-  h3
+  .product-card__name
     margin-top: 4px
     font-size: 1.1rem
     font-weight: normal

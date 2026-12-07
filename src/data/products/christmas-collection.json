@@ -11,6 +11,7 @@
         "price": 1700,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-01.jpeg",
+        "alt": "Round white ceramic bauble covered in raised flowers glazed soft blue, hanging on a navy ribbon",
         "stock": 0
       }
     ]
@@ -27,6 +28,7 @@
         "price": 900,
         "size": "4 × 4 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-star-01.jpeg",
+        "alt": "Small six-pointed white ceramic star painted with blue leaves and red-tipped points, on a burgundy ribbon",
         "stock": 0
       }
     ]
@@ -43,6 +45,7 @@
         "price": 2200,
         "size": "6.5 × 9 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bow-01.jpeg",
+        "alt": "White ceramic bow with long, narrow tails, painted with trailing blue leaves",
         "stock": 0
       },
       {
@@ -51,6 +54,7 @@
         "price": 2200,
         "size": "7.5 × 8 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bow-02.jpeg",
+        "alt": "White ceramic bow with tails flaring outwards, painted with trailing blue leaves",
         "stock": 0
       },
       {
@@ -59,6 +63,7 @@
         "price": 2400,
         "size": "9 × 11 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bow-03.jpeg",
+        "alt": "Wide white ceramic bow with blue leaf vines along its loops and long tails",
         "stock": 0
       },
       {
@@ -67,6 +72,7 @@
         "price": 2000,
         "size": "5.5 × 8.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bow-04.jpeg",
+        "alt": "White ceramic bow with short, wide-set tails, painted with trailing blue leaves",
         "stock": 0
       }
     ]
@@ -83,6 +89,7 @@
         "price": 1500,
         "size": "4.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-02.jpeg",
+        "alt": "Lantern-shaped white ceramic bauble with a raised blue flower above pale embossed leaves",
         "stock": 0
       }
     ]
@@ -99,6 +106,7 @@
         "price": 1600,
         "size": "8 × 8 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-star-02.jpeg",
+        "alt": "Large six-pointed white ceramic star with a dotted blue edge, painted with blue leaves and red buds",
         "stock": 0
       }
     ]
@@ -115,6 +123,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-01.jpeg",
+        "alt": "Round white ceramic bauble painted with a blue Petrykivka flower, red accents and a blue rim",
         "stock": 0
       }
     ]
@@ -131,6 +140,7 @@
         "price": 1700,
         "size": "5 × 7.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-03.jpeg",
+        "alt": "Bulb-shaped white ceramic bauble covered in raised flowers glazed blue",
         "stock": 0
       }
     ]
@@ -147,6 +157,7 @@
         "price": 1200,
         "size": "6.5 × 6.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-star-03.jpeg",
+        "alt": "Six-pointed white ceramic star painted with bold blue leaves and dots",
         "stock": 0
       }
     ]
@@ -163,6 +174,7 @@
         "price": 1400,
         "size": "4.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-02.jpeg",
+        "alt": "Heart-shaped white ceramic bauble painted with deep blue petals and red dots",
         "stock": 0
       }
     ]
@@ -179,6 +191,7 @@
         "price": 1600,
         "size": "5 × 7.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-04.jpeg",
+        "alt": "Onion-dome-shaped white ceramic bauble with raised blue flowers among pale leaves",
         "stock": 0
       }
     ]
@@ -195,6 +208,7 @@
         "price": 900,
         "size": "4 × 4 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-pretzel-01.jpeg",
+        "alt": "Red ceramic pretzel with white polka dots",
         "stock": 0
       }
     ]
@@ -211,6 +225,7 @@
         "price": 1400,
         "size": "3.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-03.jpeg",
+        "alt": "Teardrop-shaped white ceramic bauble painted with a fan of deep blue petals",
         "stock": 0
       }
     ]
@@ -227,6 +242,7 @@
         "price": 1500,
         "size": "3.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-05.jpeg",
+        "alt": "Teardrop-shaped white ceramic bauble with a raised blue flower and pale embossed leaves",
         "stock": 0
       },
       {
@@ -235,6 +251,7 @@
         "price": 1500,
         "size": "3.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-floral-06.jpeg",
+        "alt": "Teardrop-shaped white ceramic bauble with a raised blue flower near the top and pale embossed leaves below",
         "stock": 0
       }
     ]
@@ -251,6 +268,7 @@
         "price": 900,
         "size": "4 × 5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-pretzel-02.jpeg",
+        "alt": "Navy blue ceramic pretzel with small white dots",
         "stock": 0
       }
     ]
@@ -267,6 +285,7 @@
         "price": 1400,
         "size": "5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-04.jpeg",
+        "alt": "White ceramic bauble with a pointed tip, painted with a blue feathery pattern",
         "stock": 0
       }
     ]
@@ -283,6 +302,7 @@
         "price": 1500,
         "size": "5.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-mitten-01.jpeg",
+        "alt": "White ceramic mitten, thumb to the right, with a red and blue dotted cuff, a blue flower and a dashed blue edge",
         "stock": 0
       },
       {
@@ -291,6 +311,7 @@
         "price": 1500,
         "size": "5.5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-mitten-02.jpeg",
+        "alt": "White ceramic mitten, thumb to the left, with a red and blue dotted cuff, a blue flower and a dashed blue edge",
         "stock": 0
       }
     ]
@@ -307,6 +328,7 @@
         "price": 1200,
         "size": "5 × 6.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-candy-cane-01.jpeg",
+        "alt": "White ceramic candy cane with spiralling blue leaf stripes and red berries",
         "stock": 0
       },
       {
@@ -315,6 +337,7 @@
         "price": 1200,
         "size": "5 × 6.5 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-candy-cane-02.jpeg",
+        "alt": "White ceramic candy cane with blue leaf stripes and clusters of red berries",
         "stock": 0
       }
     ]
@@ -331,6 +354,7 @@
         "price": 1400,
         "size": "5 × 8 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-bauble-painted-05.jpeg",
+        "alt": "Onion-shaped white ceramic bauble painted with deep blue petals and a feathered blue top",
         "stock": 0
       }
     ]
@@ -347,6 +371,7 @@
         "price": 1400,
         "size": "5 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-tree-01.jpeg",
+        "alt": "White ceramic Christmas tree painted with blue branches and red berries",
         "stock": 0
       }
     ]
@@ -363,6 +388,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-horse-01.jpeg",
+        "alt": "White ceramic rocking horse with a blue mane, red bridle and blue leaf patterns on its legs and rocker",
         "stock": 0
       },
       {
@@ -371,6 +397,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-horse-02.jpeg",
+        "alt": "White ceramic rocking horse with a blue mane, red bridle and a blue and red dotted rocker",
         "stock": 0
       },
       {
@@ -379,6 +406,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-horse-03.jpeg",
+        "alt": "White ceramic rocking horse with a blue mane, a blue bow on its side and blue patterns on its rocker",
         "stock": 0
       },
       {
@@ -387,6 +415,7 @@
         "price": 1600,
         "size": "6 × 7 cm",
         "image": "/products/christmas-collection/christmas-ornaments/xmas-horse-04.jpeg",
+        "alt": "White ceramic rocking horse with a blue mane, scattered blue dots and a blue leaf pattern on its rocker",
         "stock": 0
       }
     ]

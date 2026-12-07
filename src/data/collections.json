@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "christmas-collection",
+    "name": "Christmas Collection",
+    "waitlist": true,
+    "image": "/products/christmas-collection/christmas-collection.jpg",
+    "description": "Hand-painted Christmas tree ornaments, made one at a time. Every piece has its own small differences, so yours will be truly one of a kind."
+  },
+  {
+    "slug": "floral-collection",
+    "name": "Floral Collection",
+    "comingSoon": true,
+    "image": "/products/floral-collection/floral-collection.jpg",
+    "description": "Ceramic pieces decorated with hand-painted flowers inspired by Petrykivka art. Each piece carries its own small differences, so no two are exactly the same."
+  },
+  {
+    "slug": "brushes",
+    "name": "Petrykivka Brushes",
+    "image": "/products/brushes/brushes-general.jpg",
+    "description": "Paint the flowing, graceful strokes of Petrykivka, the Ukrainian folk art recognized by UNESCO, with a brush made the traditional way. Its fine, springy tip gives you the control to form the signature teardrop petals and curling stems of this centuries-old craft."
+  }
+]

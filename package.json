@@ -7,14 +7,22 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest",
-    "test:run": "vitest run",
-    "coverage": "vitest run --coverage"
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "publish": "./build-push.sh",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "stock": "tsx --env-file=.env scripts/stock.ts"
   },
   "dependencies": {
-    "next": "16.4.2",
+    "@libsql/client": "^0.18.0",
+    "@stripe/react-stripe-js": "^7.1.0",
+    "@stripe/stripe-js": "^10.3.0",
+    "drizzle-orm": "^0.45.4",
+    "next": "16.5.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "stripe": "^23.1.0"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -26,10 +34,12 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^5.0.5",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.5.0",
     "jsdom": "^29.1.1",
     "sass": "^1.105.2",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.0.5"
   }

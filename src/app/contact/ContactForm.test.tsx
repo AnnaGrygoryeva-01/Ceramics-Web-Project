@@ -4,11 +4,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ContactForm from "./ContactForm";
 import { MAX_LENGTH } from "./limits";
 
+// Resend stands in, so nothing is really emailed
 beforeEach(() => {
-  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.stubEnv("RESEND_API_KEY", "re_test_key");
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200 })));
 });
 afterEach(() => {
-  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 async function fillIn(user: ReturnType<typeof userEvent.setup>, email = "anna@example.com") {

@@ -1,27 +1,61 @@
 import type { Metadata } from "next";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { formatPrice } from "@/lib/products";
+import { FREE_SHIPPING_FROM, STANDARD_SHIPPING } from "@/lib/shipping";
 
 export const metadata: Metadata = { title: "FAQ" };
 
-const faqs = [
+// An answer is one paragraph, or several. Delivery prices come from
+// src/data/shipping.json, so they match checkout.
+const faqs: { q: string; a: string | string[] }[] = [
   {
     q: "Are your pieces food safe?",
     a: "Yes. All functional pieces are glazed with lead-free, food-safe glazes and fired to stoneware temperatures.",
   },
   {
     q: "Are they dishwasher and microwave safe?",
-    a: "Mugs, bowls and plates are dishwasher and microwave safe. Hand washing will keep them looking their best for longer. Vases are decorative only.",
+    a: "Mugs, bowls and plates are dishwasher and microwave safe. Hand washing will keep them looking their best for longer.",
   },
   {
     q: "Will my piece look exactly like the photo?",
     a: "Every piece is made by hand, so small variations in shape, size and glaze are part of the charm. No two are identical.",
   },
   {
-    q: "How long does shipping take?",
-    a: "Orders ship within 3–5 business days. Every piece is carefully wrapped to arrive safely.",
+    q: "How much is delivery?",
+    a: [
+      `UK delivery is ${formatPrice(STANDARD_SHIPPING)}, and free on orders of ${formatPrice(FREE_SHIPPING_FROM)} or more.`,
+      "I deliver anywhere in the UK, but not to Jersey, Guernsey or the Isle of Man at the moment.",
+    ],
+  },
+  {
+    q: "How long does delivery take?",
+    a: [
+      "Dispatch: orders are packed and posted within 1–3 working days (Mon–Fri). Every piece is carefully wrapped to arrive safely.",
+      "Delivery: sent by Royal Mail Tracked 48, which aims to deliver in 2–3 working days after dispatch. You’ll receive a tracking link by email.",
+      "So please allow around 3–6 working days in total. Remote areas may take a little longer.",
+    ],
   },
   {
     q: "What if my order arrives broken?",
-    a: "Contact us within 7 days with a photo of the damage and we'll send a replacement or a full refund.",
+    a: "I’m so sorry if that happens! Please email me a photo of the damaged piece and its packaging as soon as you can, ideally within 7 days, and keep the packaging until we’ve sorted it out. I’ll send a replacement or a full refund, whichever you prefer.",
+  },
+  {
+    q: "Can I return my order?",
+    a: [
+      `Yes. If you change your mind, you can cancel your order within 14 days of receiving it. Just email me at ${CONTACT_EMAIL} or use the contact page to let me know, and then send the piece back within 14 days.`,
+      "Custom orders made to your request can’t be returned unless they arrive damaged or faulty.",
+    ],
+  },
+  {
+    q: "How do I send something back?",
+    a: [
+      "Please pack your piece as carefully as it arrived, ideally in the original packaging, and send it with a tracked service. The cost of return postage is yours to cover.",
+      "Please make sure it’s unused and in the same condition you received it, so it can find a new home.",
+    ],
+  },
+  {
+    q: "When will I get my refund?",
+    a: "Within 14 days of receiving your return, back to your original payment method. If you return your whole order, I’ll also refund the original delivery cost.",
   },
   {
     q: "Do you take custom orders?",
@@ -36,7 +70,9 @@ export default function FaqPage() {
       {faqs.map(({ q, a }) => (
         <details key={q}>
           <summary>{q}</summary>
-          <p>{a}</p>
+          {(Array.isArray(a) ? a : [a]).map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </details>
       ))}
     </>

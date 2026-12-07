@@ -12,27 +12,67 @@ function form(fields: Record<string, string>) {
   return data;
 }
 
-let log: ReturnType<typeof vi.spyOn>;
+const fetchMock = vi.fn();
 beforeEach(() => {
-  log = vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.stubEnv("RESEND_API_KEY", "re_test_key");
+  vi.stubEnv("CONTACT_FROM", "");
+  vi.stubGlobal("fetch", fetchMock);
+  fetchMock.mockResolvedValue(new Response(JSON.stringify({ id: "email_1" }), { status: 200 }));
+  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
-  log.mockRestore();
+  fetchMock.mockReset();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
+const NOT_SENT = {
+  ok: false,
+  message: "Sorry, your message couldn't be sent. Please try again, or email me at annagryceramics@gmail.com.",
+};
+
 describe("sendMessage", () => {
-  test("accepts a filled in form", async () => {
+  test("emails the message to the shop, with the sender to reply to", async () => {
     expect(await sendMessage(null, form({}))).toEqual(SENT);
-    expect(log).toHaveBeenCalledWith("Contact form submission:", {
-      name: "Anna",
-      email: "anna@example.com",
-      message: "Hello",
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://api.resend.com/emails");
+    expect(init.headers).toMatchObject({ Authorization: "Bearer re_test_key" });
+    expect(JSON.parse(init.body)).toEqual({
+      from: "Anna Gry Ceramics website <onboarding@resend.dev>",
+      to: ["annagryceramics@gmail.com"],
+      reply_to: "anna@example.com",
+      subject: "Message from Anna via the website",
+      text: "Hello\n\n—\nAnna <anna@example.com>",
     });
+  });
+
+  test("sends from the shop's own address once it's set", async () => {
+    vi.stubEnv("CONTACT_FROM", "Anna Gry Ceramics <hello@annagryceramics.com>");
+    await sendMessage(null, form({}));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).from).toBe("Anna Gry Ceramics <hello@annagryceramics.com>");
+  });
+
+  test("says so, keeping the form, when Resend refuses the email", async () => {
+    fetchMock.mockResolvedValue(new Response('{"message":"Invalid API key"}', { status: 401 }));
+    expect(await sendMessage(null, form({}))).toEqual(NOT_SENT);
+  });
+
+  test("says so when Resend can't be reached", async () => {
+    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+    expect(await sendMessage(null, form({}))).toEqual(NOT_SENT);
+  });
+
+  test("says so when Resend isn't set up", async () => {
+    vi.stubEnv("RESEND_API_KEY", "");
+    expect(await sendMessage(null, form({}))).toEqual(NOT_SENT);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test("pretends to send when the honeypot is filled in", async () => {
     expect(await sendMessage(null, form({ [HONEYPOT]: "spam.example", email: "" }))).toEqual(SENT);
-    expect(log).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test.each(["name", "email", "message"])("needs a %s", async (field) => {
@@ -69,10 +109,10 @@ describe("sendMessage", () => {
         message: "  Hi   there,  \r\n\r\n\r\n\r\nBye\t \n",
       }),
     );
-    expect(log).toHaveBeenCalledWith("Contact form submission:", {
-      name: "Anna Grygoryeva",
-      email: "anna@example.com",
-      message: "Hi there,\n\nBye",
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      reply_to: "anna@example.com",
+      subject: "Message from Anna Grygoryeva via the website",
+      text: "Hi there,\n\nBye\n\n—\nAnna Grygoryeva <anna@example.com>",
     });
   });
 

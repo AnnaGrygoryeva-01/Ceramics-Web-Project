@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { clearCart, setQuantity } from "@/lib/cart";
 import CartView from "./CartView";
 
-vi.mock("@/lib/products", async (importOriginal) => (await import("@/test/fixtures")).mockProducts(importOriginal));
+vi.mock("@/lib/catalogue-store", async () => (await import("@/test/fixtures")).mockCatalogueStore());
 
 const stored = () => JSON.parse(localStorage.getItem("cart") ?? "{}");
 const row = (name: string) => screen.getByRole("link", { name }).closest("tr")!;
@@ -40,6 +40,13 @@ describe("CartView", () => {
 
     expect(within(row("Brush Set")).getByText("Small, Large")).toBeInTheDocument();
     expect(screen.getByText("Total: £151.00")).toBeInTheDocument();
+  });
+
+  test("a piece is priced by the one picked", () => {
+    setQuantity("bauble|No. 3", 1);
+    render(<CartView />);
+    expect(within(row("Bauble")).getAllByText("£22.00")).toHaveLength(2); // price and subtotal
+    expect(screen.getByText("Total: £22.00")).toBeInTheDocument();
   });
 
   test("changes quantities and removes lines", async () => {
@@ -81,13 +88,9 @@ describe("CartView", () => {
     expect(screen.getByText(/Your cart is empty/)).toBeInTheDocument();
   });
 
-  test("checkout isn't built yet", async () => {
-    const user = userEvent.setup();
-    const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+  test("links to the checkout", () => {
     setQuantity("vase", 1);
     render(<CartView />);
-    await user.click(screen.getByRole("button", { name: "Checkout" }));
-    expect(alert).toHaveBeenCalledWith("Checkout is not implemented yet.");
-    alert.mockRestore();
+    expect(screen.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
   });
 });

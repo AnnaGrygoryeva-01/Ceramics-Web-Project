@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import Gallery, { type GalleryTile } from '@/components/Gallery'
 
 // Placeholder tiles: add an image (and alt text) to each as photos are ready.
@@ -20,15 +19,17 @@ const tiles: GalleryTile[] = [
   { col: 11, cols: 3, row: 10, rows: 2, phoneCols: 1, phoneRows: 1 }
 ]
 
+// Set to false to show the mosaic again
+const COMING_SOON = true
+
 export default function GalleryPage () {
   return (
     <>
       <section>
         <h1>Gallery</h1>
-        <Link href='/shop'><strong>Shop the available pieces</strong></Link>
       </section>
 
-      <Gallery tiles={tiles} />
+      {COMING_SOON ? <p className='coming-soon'>Coming soon</p> : <Gallery tiles={tiles} />}
     </>
   )
 }

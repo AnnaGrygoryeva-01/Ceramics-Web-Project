@@ -32,8 +32,8 @@
   --nav-top: 24px
   --nav-height: 48px
   // Space at the bottom of every page, see main
-  --page-bottom: 160px
-  // Corner images are about 2:3; fit them to the width but keep them under ~65% of the screen height
+  --page-bottom: 64px
+  // The width the corner flowers had: the cart icon is still placed by it
   --corner-width: min(24.5vw, 43vh)
 
 *, *::before, *::after
@@ -41,6 +41,19 @@
 
 html, body
   margin: 0
+
+// Georgia only has old-style digits, which go up and down ("6 × 7 cm"), so the
+// digits alone come from Times New Roman, whose digits sit on one line
+@font-face
+  font-family: "Lining Digits"
+  src: local("Times New Roman"), local("TimesNewRomanPSMT")
+  unicode-range: U+0030-0039
+
+@font-face
+  font-family: "Lining Digits"
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT")
+  font-weight: bold
+  unicode-range: U+0030-0039
 
 // Column layout so the footer is pushed to the bottom even on short pages
 body
@@ -50,7 +63,7 @@ body
   min-height: 100dvh
   background: var(--sky-bottom)
   color: var(--ink)
-  font-family: Georgia, "Times New Roman", serif
+  font-family: "Lining Digits", Georgia, "Times New Roman", serif
   line-height: 1.5
 
   // Gradients fixed to the screen so they look the same however long the page is.
@@ -95,7 +108,6 @@ main, footer
 main
   flex: 1
   padding-top: 32px
-  // Leave room so the bottom of the page isn't hidden behind the corner flowers
   padding-bottom: var(--page-bottom)
 
 footer
@@ -166,17 +178,18 @@ footer
 // the outer links as the links are from each other. `width: 0` stops the image's
 // natural size from stretching the nav; min-width then sets the real width.
 // Pulled up so the links sit inside it, just above its horizontal line.
+// The brace image is only used for its shape, filled with the ink colour like
+// the nav links: navy by day, light at night
 .top-bar__brace
+  display: block
   width: 0
   min-width: calc(100% + 2 * var(--nav-gap))
   max-width: calc(100vw - 32px)
-  height: auto
+  aspect-ratio: var(--brace-ratio)
   margin-top: -43px
+  background: var(--ink)
+  mask: var(--brace) center / 100% 100% no-repeat
   pointer-events: none
-
-  // The brace is drawn in a dark line; turn it light against the night sky
-  :root[data-theme="night"] &
-    filter: invert(1) brightness(0.9)
 
 // Vertically centred on the nav, horizontally on the vine of the bottom-right corner flower.
 // Positioned against .site-header, which spans the full page width.
@@ -209,6 +222,18 @@ footer
     stroke-width: 1.5
     stroke-linecap: round
     stroke-linejoin: round
+
+// Instagram, left of the theme switch and lined up with it
+.instagram-link
+  position: absolute
+  top: calc(var(--nav-height) / 2 - var(--icon-size) / 2)
+  right: calc(var(--cart-right) + 2 * (var(--icon-size) + 20px))
+  z-index: 2
+  display: inline-flex
+
+.instagram-link__icon
+  width: var(--icon-size)
+  height: var(--icon-size)
 
 // Show the moon by day (switch to night) and the sun at night (switch to day)
 .theme-toggle__sun,
@@ -248,17 +273,23 @@ footer
     align-items: center
     text-align: center
 
-  // The logo now fills the middle of the top row: mirror the cart on the left
+  // The logo now fills the middle of the top row: mirror the cart on the left,
+  // with Instagram beside the theme switch
   .theme-toggle
     right: auto
     left: var(--cart-right)
+
+  .instagram-link
+    right: auto
+    left: calc(var(--cart-right) + var(--icon-size) + 20px)
 
 // Hamburger menu button: phones only
 .menu-button
   display: none
 
-// The copy of the theme switch inside the phone menu
-.theme-toggle--menu
+// The copies of the theme switch and Instagram link inside the phone menu
+.theme-toggle--menu,
+.instagram-link--menu
   display: none
 
 // Phones: logo in the middle with the menu button and cart either side. The nav
@@ -302,8 +333,9 @@ footer
     .menu-button__line--bottom
       transform: rotate(-45deg) translateY(-4px)
 
-  // The header's switch moves into the menu
-  .theme-toggle:not(.theme-toggle--menu)
+  // The header's switch and Instagram link move into the menu
+  .theme-toggle:not(.theme-toggle--menu),
+  .instagram-link:not(.instagram-link--menu)
     display: none
 
   // Full-screen menu, behind the logo, menu button and cart so they stay usable
@@ -332,7 +364,14 @@ footer
   .top-bar__brace
     display: none
 
-  .theme-toggle--menu
+  .top-bar__icons
+    display: flex
+    flex-direction: column
+    align-items: center
+    gap: 24px
+
+  .theme-toggle--menu,
+  .instagram-link--menu
     position: static
     display: inline-flex
 
@@ -341,23 +380,11 @@ footer
     overflow: hidden
 
 // Decorations
-.corner,
 .snow
   position: fixed
   z-index: 0
   height: auto
   pointer-events: none
- 
-
-.corner
-  bottom: 0
-  width: var(--corner-width)
-
-.corner--left
-  left: 0
-
-.corner--right
-  right: 0
 
 // Christmas collection only. On narrow screens keep it tall and crop the sides
 // instead of letting it shrink to a thin strip (image is 4269 x 1269).
@@ -462,19 +489,181 @@ footer
 .product-image
   position: relative
   width: 100%
-  aspect-ratio: 4 / 5
+  aspect-ratio: 1
   overflow: hidden
   border-radius: 6px
-  // Shown when there's no photo yet
+  // Shown when there's no photo yet, and beside a photo that isn't square
   background: color-mix(in srgb, var(--ink) 10%, transparent)
 
+  // The whole photo, never cropped
   img
-    object-fit: cover
+    object-fit: contain
 
-.product-image--large
-  width: 420px
-  max-width: 100%
-  margin: 16px 0
+// On a card, hovering a photo zooms in on it, within its frame
+.product-card .product-image img
+  transition: transform 0.4s ease
+
+@media (hover: hover)
+  .product-card .product-image:hover img
+    transform: scale(1.12)
+
+@media (prefers-reduced-motion: reduce)
+  .product-card .product-image img
+    transition: none
+
+// Product page: the back link at the top, then the product in the middle of
+// the space left down to the footer. main becomes a column so the page can fill
+// it, only while a product page shows: other pages rely on their margins
+// collapsing, which a flex container stops. Next keeps a page you've left in the
+// DOM with an inline display: none, hence the :not().
+main:has(> .product-page:not([style*="display: none"]))
+  display: flex
+  flex-direction: column
+
+.product-page
+  flex: 1
+  display: flex
+  flex-direction: column
+  gap: 16px
+
+  > .product
+    margin-block: auto
+
+// Photos on the left, name, price, description and options on the right. One
+// above the other on phones.
+.product
+  display: grid
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+  gap: 40px
+  align-items: start
+
+  h1
+    margin-top: 0
+
+  .option-picker
+    margin-bottom: 12px
+
+.product__price
+  font-size: 1.15rem
+
+// A thin frame round the photo, or round the sliding photos of a carousel (not
+// its dots), in the bluish white of the Christmas window's snow
+.product__photos
+  .product-image:not(.carousel__slide),
+  .carousel__track
+    // As thick as the frame of the enlarged photo
+    border: 3px solid #deeafb
+    border-radius: 2px
+    box-shadow: 0 6px 18px rgb(13 45 94 / 0.25)
+
+  .carousel__slide
+    border-radius: 0
+
+@media (max-width: 700px)
+  .product
+    grid-template-columns: minmax(0, 1fr)
+    gap: 16px
+
+    // Sized to the screen so the name fits on one line: the longest,
+    // "Christmas Tree Ornament", is about 13.5 times the font size wide
+    h1
+      font-size: min(2rem, (100vw - 32px) / 14)
+
+// Photos of a product with pieces, one at a time (see ProductPhotos). The track
+// scrolls sideways, snapping to each photo, so it can be swiped on phones.
+.carousel
+  position: relative
+
+.carousel__track
+  display: flex
+  overflow-x: auto
+  scroll-snap-type: x mandatory
+  scrollbar-width: none
+  border-radius: 6px
+
+  &::-webkit-scrollbar
+    display: none
+
+.carousel__slide
+  flex: 0 0 100%
+  scroll-snap-align: start
+  // The track rounds the corners, so the slides line up edge to edge
+  border-radius: 0
+
+// Over the photo, at its sides; faded out at either end
+.carousel__arrow
+  position: absolute
+  // Centred on the photo, which is square: half its width down
+  top: 50%
+  translate: 0 -50%
+  display: grid
+  place-items: center
+  width: 32px
+  height: 32px
+  padding: 0
+  border: 0
+  border-radius: 50%
+  background: color-mix(in srgb, var(--surface) 85%, transparent)
+  color: var(--ink)
+  cursor: pointer
+
+  svg
+    width: 18px
+    height: 18px
+    fill: none
+    stroke: currentColor
+    stroke-width: 2
+    stroke-linecap: round
+    stroke-linejoin: round
+
+  &:disabled
+    opacity: 0
+    pointer-events: none
+
+.carousel__arrow--prev
+  left: 8px
+
+  svg
+    rotate: 180deg
+
+.carousel__arrow--next
+  right: 8px
+
+// The dots sit below the photo, so the arrows are centred on the photo alone
+.carousel:has(.carousel__dots) .carousel__arrow
+  top: calc(50% - 11px)
+
+.carousel__dots
+  display: flex
+  justify-content: center
+  gap: 6px
+  margin-top: 8px
+
+  button
+    width: 8px
+    height: 8px
+    padding: 0
+    border: 1px solid var(--ink)
+    border-radius: 50%
+    background: transparent
+    cursor: pointer
+
+    &[aria-current]
+      background: var(--ink)
+
+.carousel__sold
+  position: absolute
+  top: 8px
+  left: 8px
+  padding: 2px 8px
+  background: var(--surface)
+  color: var(--ink)
+  font-size: 0.8rem
+  letter-spacing: 0.02em
+
+@media (prefers-reduced-motion: reduce)
+  .carousel__track
+    scroll-behavior: auto
 
 // Collection page: heading, sort and product cards share one centred column,
 // so the heading lines up with the first card. 4 cards per row on desktop, then
@@ -496,11 +685,198 @@ footer
   // Centred, extending past the text column equally on both sides
   margin-left: calc((100% - var(--width)) / 2)
 
-// Brushes: 3 cards in the top row and 2 below on wide screens, instead of 4 + 1.
-// Same card size as the other collections, only fewer per row.
-@media (min-width: 1101px)
-  .collection--brushes
-    --shown: min(var(--count, 3), 3)
+// Brushes: one product (see BrushShop), as wide as 3 cards would be
+.collection--brushes
+  --shown: min(3, var(--columns))
+
+  > .brush-shop
+    margin-top: 16px
+
+// The brush photos are portrait, shown whole-width and cropped to 3:4
+// The frame takes the shape of the photo showing (--ratio, set by BrushPhotos):
+// portrait for the brushes, landscape for the practice sheet
+.brush-photos .carousel__track
+  aspect-ratio: var(--ratio)
+
+// Above the brushes' hover bands, which can reach under them
+.brush-photos .carousel__arrow
+  z-index: 3
+
+.brush-photos__slide
+  position: relative
+  overflow: hidden
+
+  .photo-enlarge
+    position: absolute
+    inset: 0
+
+  img
+    object-fit: cover
+
+// The enlarged brush photos: a frame shaped like the photo showing (--ratio,
+// set by BrushPhotos), as large as fits, whose track can be swiped sideways
+// like the small one
+.brush-lightbox
+  width: min(90vw, 1100px, (100dvh - 128px) * var(--ratio))
+  background: none
+
+  .carousel__track
+    height: 100%
+    border-radius: 0
+
+  // Above the frame's silver edge
+  .carousel__arrow
+    z-index: 3
+
+.brush-lightbox__slide
+  position: relative
+  flex: 0 0 100%
+  scroll-snap-align: start
+
+  img
+    object-fit: cover
+
+// The slides measure their width, so a brush's band can be sized in cqw
+.brush-photos__slide,
+.brush-lightbox__slide
+  container-type: inline-size
+
+// A brush in the close-up photo (see Spots in BrushPhotos): a point at its tip,
+// with a band along the brush that names it on hover, tap or focus
+.brush-spot
+  position: absolute
+  z-index: 2
+  width: 0
+  height: 0
+
+.brush-spot__band
+  position: absolute
+  left: 0
+  top: 0
+  width: var(--length)
+  // About the brush's own thickness (or a group's), so neighbours don't overlap
+  height: var(--thickness)
+  transform-origin: 0 0
+  // Centred on the line from the tip, then turned to lie along the brush
+  transform: rotate(var(--angle)) translateY(-50%)
+  border-radius: 999px
+  cursor: help
+  outline: none
+  transition: background-color 0.2s ease
+
+.brush-spot__label
+  position: absolute
+  // Just left of the tip, level with it
+  right: 10px
+  top: 0
+  translate: 0 -50%
+  padding: 2px 10px
+  background: var(--surface)
+  color: var(--ink)
+  font-size: 0.9rem
+  white-space: nowrap
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25)
+  opacity: 0
+  pointer-events: none
+  transition: opacity 0.2s ease
+
+// For a brush whose tip is at the photo's edge: above the brush, a little along it
+.brush-spot--label-above .brush-spot__label
+  right: auto
+  left: 10cqw
+  top: -1cqw
+  translate: 0 -100%
+
+.brush-spot:has(.brush-spot__band:hover, .brush-spot__band:focus-visible, .brush-spot__band:focus)
+  .brush-spot__band
+    background: rgb(255 255 255 / 0.18)
+
+  .brush-spot__label
+    opacity: 1
+
+// The hint at the top of the close-up: "Hover" with a mouse, "Tap" on touch
+.brush-spots__hint
+  position: absolute
+  z-index: 2
+  top: 10px
+  left: 50%
+  translate: -50% 0
+  margin: 0
+  padding: 3px 12px
+  background: color-mix(in srgb, var(--surface) 85%, transparent)
+  color: var(--ink)
+  font-size: 0.8rem
+  white-space: nowrap
+  pointer-events: none
+
+.brush-spots__hint-touch
+  display: none
+
+@media (hover: none)
+  .brush-spots__hint-hover
+    display: none
+
+  .brush-spots__hint-touch
+    display: inline
+
+// A landscape photo (the practice sheet) shown whole, on white like its paper
+.brush-photos__slide--whole
+  background: #fff
+
+  img
+    object-fit: contain
+
+// "Brushes come with a pouch and practice sheet", set apart from the description
+.brush-shop__includes
+  font-style: italic
+
+// A row of outlined buttons picking one option, e.g. Single brush / Set of Two
+.choices
+  margin: 0 0 16px
+  padding: 0
+  border: 0
+
+  legend
+    margin-bottom: 6px
+    padding: 0
+    font-size: 0.9rem
+
+.choices__options
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+
+.choices__option
+  padding: 6px 14px
+  border: 1px solid currentColor
+  color: var(--ink)
+  font-size: 0.95rem
+  letter-spacing: 0.02em
+  cursor: pointer
+  transition: background-color 0.2s ease, color 0.2s ease
+
+  // The radio itself is hidden; the outlined label shows the choice
+  input
+    position: absolute
+    opacity: 0
+    pointer-events: none
+
+  &:has(input:checked)
+    background: var(--ink)
+    color: var(--badge-text)
+
+  &:has(input:focus-visible)
+    outline: 2px solid var(--nav-current)
+    outline-offset: 2px
+
+  &:hover:not(:has(input:checked, input:disabled))
+    background: color-mix(in srgb, var(--ink) 12%, transparent)
+
+.choices__option--sold-out
+  opacity: 0.5
+  border-style: dashed
+  text-decoration: line-through
+  cursor: not-allowed
 
 // A flex row rather than a grid so that a last row that isn't full sits in the middle
 .product-grid
@@ -605,6 +981,37 @@ footer
       opacity: 0.35
       cursor: not-allowed
 
+// Smaller, for buttons in a row of a table, e.g. Remove in the cart
+.button--small
+  padding: 4px 10px
+  font-size: 0.85rem
+
+.cart-stepper--small
+  font-size: 0.85rem
+
+  span
+    padding: 0 8px
+
+  button
+    padding: 4px 9px
+
+.cart-actions
+  display: flex
+  flex-wrap: wrap
+  gap: 12px
+
+// Privacy and other text pages: one readable column, centred on the page
+.text-page
+  max-width: 680px
+  margin-inline: auto
+
+  h2
+    margin-top: 32px
+    font-size: 1.25rem
+
+  li + li
+    margin-top: 6px
+
 // Contact page: heading, intro and form in one 600px column, centred on the page
 .contact-page
   max-width: 600px
@@ -658,6 +1065,13 @@ footer
       outline: 2px solid var(--nav-current)
       outline-offset: 2px
 
+    // Browsers paint autofilled fields a light colour with !important, so it
+    // can't be overridden. Delaying the change for days keeps ours instead.
+    &:-webkit-autofill
+      -webkit-text-fill-color: var(--ink)
+      caret-color: var(--ink)
+      transition: border-color 0.2s ease, background-color 0s 600000s, color 0s 600000s
+
   textarea
     min-height: 160px
     resize: vertical
@@ -684,6 +1098,82 @@ footer
 @media (max-width: 560px)
   .contact-form__row
     grid-template-columns: 1fr
+
+// Checkout (see src/app/checkout): the order, then the buttons, in one column.
+// Stripe's payment page asks for the customer's details.
+.checkout-page
+  max-width: 560px
+  margin-inline: auto
+
+// The thank-you page (see src/app/checkout/complete)
+.checkout-page--centred
+  text-align: center
+
+.checkout
+  display: flex
+  flex-direction: column
+  gap: 24px
+
+.checkout__actions
+  display: flex
+  flex-wrap: wrap
+  gap: 12px
+
+  // A failed payment's message, above both buttons
+  .contact-form__error
+    order: -1
+    width: 100%
+
+.checkout__placed
+  margin: 0
+  padding: 16px 20px
+  border: 1px solid currentColor
+
+.order-summary
+  padding: 20px
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent)
+  background: color-mix(in srgb, var(--surface) 35%, transparent)
+
+  h2
+    margin: 0 0 16px
+    font-size: 1.25rem
+
+  ul
+    display: flex
+    flex-direction: column
+    gap: 12px
+    margin: 0
+    padding: 0
+    list-style: none
+
+  li
+    display: flex
+    justify-content: space-between
+    align-items: baseline
+    gap: 16px
+
+.order-summary__price
+  white-space: nowrap
+
+.order-summary__row
+  display: flex
+  justify-content: space-between
+  gap: 16px
+  margin: 8px 0 0
+
+.order-summary__subtotal
+  margin-top: 16px
+  padding-top: 12px
+  border-top: 1px solid color-mix(in srgb, var(--ink) 45%, transparent)
+  font-weight: bold
+
+.order-summary__total
+  font-weight: bold
+
+.order-summary__note
+  margin: 12px 0 0
+  font-size: 0.85rem
+  opacity: 0.8
 
 // Gallery on the home page (see src/app/page.tsx): a mosaic of photos in
 // different sizes. Each tile is placed on a 13 × 12 grid by the page, leaving
@@ -789,6 +1279,25 @@ footer
   &::backdrop
     background: transparent
 
+// On a product page the page itself blurs behind the photo
+.lightbox--blur::backdrop
+  background: rgb(13 45 94 / 0.25)
+  // No -webkit- copy: the build adds it for Safari, and with both it kept only that
+  backdrop-filter: blur(8px)
+
+// A photo on the product page, clicked to show it large (see ProductPhotos)
+.photo-enlarge
+  display: block
+  width: 100%
+  padding: 0
+  border: 0
+  background: none
+  cursor: zoom-in
+
+  &:focus-visible
+    outline: 2px solid var(--nav-current)
+    outline-offset: -2px
+
 // Stop the page scrolling behind it
 html:has(.lightbox[open])
   overflow: hidden
@@ -816,29 +1325,44 @@ html:has(.lightbox[open])
     max-width: min(90vw, 1100px)
     max-height: calc(100dvh - 128px)
 
+// A round, frosted button with a thin drawn ×, the same in both themes
 .lightbox__close
   position: fixed
   top: 20px
   right: 20px
+  display: grid
+  place-items: center
   width: 44px
   height: 44px
   padding: 0
-  border: 1px solid currentColor
-  background: var(--surface)
-  color: inherit
-  font: inherit
-  font-size: 1.5rem
-  line-height: 1
+  border: 1px solid rgb(255 255 255 / 0.7)
+  border-radius: 50%
+  background: rgb(255 255 255 / 0.8)
+  backdrop-filter: blur(6px)
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25)
+  color: #0d2d5e
   cursor: pointer
-  transition: background-color 0.2s ease, color 0.2s ease
+  transition: background-color 0.2s ease, transform 0.2s ease
+
+  svg
+    width: 18px
+    height: 18px
+    fill: none
+    stroke: currentColor
+    stroke-width: 1.75
+    stroke-linecap: round
 
   &:hover
-    background: var(--ink)
-    color: var(--badge-text)
+    background: #fff
+    transform: rotate(90deg)
 
   &:focus-visible
     outline: 2px solid var(--nav-current)
     outline-offset: 2px
+
+@media (prefers-reduced-motion: reduce)
+  .lightbox__close:hover
+    transform: none
 
 @keyframes lightbox-in
   from
@@ -887,15 +1411,19 @@ html:has(.lightbox[open])
     outline: 2px solid var(--nav-current)
     outline-offset: 4px
 
+// Stays still while the card inside turns, so it holds the hover (see CollectionCards)
+.collection-card__frame
+  aspect-ratio: 4 / 5
+
 .collection-card__flip
   position: relative
-  aspect-ratio: 4 / 5
+  height: 100%
   transform-style: preserve-3d
   transition: transform 0.6s ease
   // Perspective in the transform, so each card flips around its own centre
   transform: perspective(1000px) rotateY(0)
 
-  &:hover,
+  .collection-card__frame:hover &,
   .collection-card:focus-visible &
     transform: perspective(1000px) rotateY(180deg)
 
@@ -937,7 +1465,7 @@ html:has(.lightbox[open])
   .collection-card__flip
     transition: none
 
-    &:hover,
+    .collection-card__frame:hover &,
     .collection-card:focus-visible &
       transform: none
 
@@ -956,12 +1484,120 @@ html:has(.lightbox[open])
     // Centred on the page, like the product cards on phones
     margin-inline: auto
 
+// Shown instead of a page's content until it's ready (Gallery, a collection
+// marked comingSoon in collections.json)
+.coming-soon
+  margin: 64px 0
+  font-size: clamp(1.6rem, 4vw, 2.2rem)
+  font-style: italic
+  text-align: center
+
+// Waitlist at the end of a collection page (see WaitlistForm): centred, the
+// email and button side by side, then the promo tick
+.waitlist
+  position: relative
+  max-width: 560px
+  margin: 48px auto 0
+  text-align: center
+
+  h2
+    margin-bottom: 4px
+
+.waitlist__intro
+  margin: 0 0 4px
+  text-align: center
+
+// Right under "Coming soon", which already leaves the space
+.coming-soon + .waitlist
+  margin-top: -32px
+
+.waitlist__form
+  display: flex
+  flex-direction: column
+  gap: 12px
+  text-align: left
+
+.waitlist__row
+  display: flex
+  align-items: end
+  gap: 12px
+
+  .button
+    flex: none
+    // As tall as the email field
+    padding-block: 11px
+
+.waitlist__promo
+  display: flex
+  align-items: start
+  gap: 8px
+  font-size: 0.9rem
+  cursor: pointer
+
+  // Drawn like the email field rather than the browser's white box: outlined in
+  // the ink colour on the same tint, filled with ink and a tick when checked
+  input
+    flex: none
+    display: grid
+    place-items: center
+    width: 18px
+    height: 18px
+    margin: 2px 0 0
+    appearance: none
+    border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent)
+    background: color-mix(in srgb, var(--surface) 35%, transparent)
+    cursor: pointer
+    transition: border-color 0.2s ease, background-color 0.2s ease
+
+    &::after
+      content: ""
+      width: 5px
+      height: 10px
+      margin-top: -2px
+      border: solid var(--badge-text)
+      border-width: 0 2px 2px 0
+      rotate: 45deg
+      opacity: 0
+
+    &:hover
+      border-color: var(--ink)
+
+    &:checked
+      border-color: var(--ink)
+      background: var(--ink)
+
+      &::after
+        opacity: 1
+
+    &:focus-visible
+      outline: 2px solid var(--nav-current)
+      outline-offset: 2px
+
+.waitlist__privacy
+  margin: 0
+  font-size: 0.8rem
+  opacity: 0.8
+
+  // Underlined, as links have no underline elsewhere on the site
+  a
+    text-decoration: underline
+    text-underline-offset: 2px
+
+    &:hover
+      color: var(--nav-current)
+
+.waitlist__joined
+  margin: 0
+
+@media (max-width: 560px)
+  .waitlist__row
+    flex-direction: column
+    align-items: stretch
+
 // Care guide at the end of the Brushes page (see BrushCare)
 .brush-care
-  // Centred between the products and the footer: the same space as below it
-  // (the page's bottom space + the footer's top margin), less the product
-  // grid's own 32px bottom margin
-  margin-top: calc(var(--page-bottom) + 0.875rem - 32px)
+  // Close below the brushes, so it reads as part of them
+  margin-top: 48px
 
   > :last-child
     margin-bottom: 0
@@ -1003,6 +1639,55 @@ html:has(.lightbox[open])
     min-width: 0
     padding: 2px 6px 2px 10px
 
+// The cart: the price and subtotal sit against the quantity on either side, so
+// the gaps either side of it are the same, whatever the headings' widths.
+// A grid rather than table rows, so every item row is as tall as the tallest
+// (1fr) and the rows are evenly spaced however the names wrap. The heading row
+// keeps its own height. The item takes any spare width.
+.cart-table
+  display: grid
+  grid-template-columns: minmax(0, 1fr) repeat(4, auto)
+  grid-template-rows: auto
+  grid-auto-rows: 1fr
+  align-items: center
+  max-width: 720px
+
+  thead,
+  tbody,
+  tr
+    display: contents
+
+  th,
+  td
+    padding: 8px
+    text-align: left
+
+  th:first-child,
+  td:first-child
+    padding-left: 0
+
+  th:last-child,
+  td:last-child
+    padding-right: 0
+    text-align: right
+
+  .cart-table__number
+    white-space: nowrap
+
+  .cart-table__price
+    text-align: right
+
+  .cart-table__subtotal
+    text-align: left
+
+  .cart-table__qty
+    text-align: center
+
+  @media (max-width: 560px)
+    th,
+    td
+      padding: 8px 4px
+
 // The picked options under a product's name in the cart
 .cart-choices
   display: block
@@ -1023,7 +1708,7 @@ html:has(.lightbox[open])
   .product-grid
     row-gap: 40px
 
-// Phones: bigger corner flowers, since a quarter of a narrow screen is very small
+// Phones: the cart icon is placed by --corner-width (the corner flowers' old width)
 @media (max-width: 560px)
   :root
     --corner-width: min(32vw, 43vh)
@@ -1050,3 +1735,29 @@ html:has(.lightbox[open])
 
     .cart-stepper button
       padding: 10px 16px
+
+// Christmas collection: the title and description centred at the top, then the
+// products as plain cards, like the other collections
+.collection.collection--christmas-collection
+  display: flex
+  flex-direction: column
+
+  // As a flex item the link would stretch across the row, clickable all the way
+  > a
+    align-self: flex-start
+
+  .collection__header
+    order: -1
+    margin-bottom: 16px
+    text-align: center
+
+    h1
+      margin: 0
+      font-size: clamp(2.2rem, 5vw, 3.2rem)
+      font-weight: normal
+
+    p
+      max-width: 60em
+      margin: 4px auto 0
+      font-style: italic
+      font-size: 1.05rem

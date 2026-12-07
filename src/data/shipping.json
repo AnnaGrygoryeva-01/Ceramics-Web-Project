@@ -1,0 +1,6 @@
+{
+  "freeFrom": 3000,
+  "standard": { "name": "UK delivery", "price": 495 },
+  "zones": [],
+  "notDelivered": ["JE", "GY", "IM"]
+}

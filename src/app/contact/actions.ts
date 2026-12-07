@@ -1,10 +1,21 @@
 "use server";
 
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { sendEmail } from "@/server/adapters/resend/send-email";
 import { HONEYPOT, MAX_LENGTH } from "./limits";
 
 export type ContactState = { ok: boolean; message: string } | null;
 
 const SENT: ContactState = { ok: true, message: "Thanks! Your message has been sent." };
+
+const NOT_SENT: ContactState = {
+  ok: false,
+  message: `Sorry, your message couldn't be sent. Please try again, or email me at ${CONTACT_EMAIL}.`,
+};
+
+// Resend's test sender works until the shop's own domain is verified with Resend.
+// Then set CONTACT_FROM, e.g. "Anna Gry Ceramics <hello@annagryceramics.com>".
+const DEFAULT_FROM = "Anna Gry Ceramics website <onboarding@resend.dev>";
 
 // Tidies up spacing: runs of spaces or tabs become one space, spaces at the ends
 // of lines go, and more than one empty line in a row becomes a single empty line
@@ -41,8 +52,23 @@ export async function sendMessage(_prev: ContactState, formData: FormData): Prom
     };
   }
 
-  // TODO: deliver the message (email service, database, etc.)
-  console.log("Contact form submission:", { name, email, message });
-
+  // Emailed to the shop, with the sender as reply-to so a reply goes straight to them
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.error("Contact form: RESEND_API_KEY is not set, so the message wasn't sent");
+    return NOT_SENT;
+  }
+  try {
+    await sendEmail(apiKey, {
+      from: process.env.CONTACT_FROM || DEFAULT_FROM,
+      to: CONTACT_EMAIL,
+      replyTo: email,
+      subject: `Message from ${name} via the website`,
+      text: `${message}\n\n—\n${name} <${email}>`,
+    });
+  } catch (error) {
+    console.error("Contact form: couldn't send the message", error);
+    return NOT_SENT;
+  }
   return SENT;
 }

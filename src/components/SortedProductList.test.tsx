@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { fixture, fixtureCollections } from "@/test/fixtures";
 import SortedProductList from "./SortedProductList";
 
-vi.mock("@/lib/products", async (importOriginal) => (await import("@/test/fixtures")).mockProducts(importOriginal));
+vi.mock("@/lib/catalogue-store", async () => (await import("@/test/fixtures")).mockCatalogueStore());
 
 const list = ["vase", "small-brush", "bowl", "large-brush"].map(fixture);
 const names = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
@@ -34,6 +34,14 @@ describe("SortedProductList", () => {
 
     await pick(user, "Sort by", "Featured");
     expect(names()).toEqual(["Vase", "Small Brush", "Bowl", "Large Brush"]);
+  });
+
+  test("sorts sold out products last, keeping the featured order otherwise", async () => {
+    const user = userEvent.setup();
+    render(<SortedProductList products={["mug", "vase", "small-brush", "bowl"].map(fixture)} />);
+
+    await pick(user, "Sort by", "Availability");
+    expect(names()).toEqual(["Vase", "Small Brush", "Bowl", "Mug"]);
   });
 
   test("filters by collection when collections are given", async () => {

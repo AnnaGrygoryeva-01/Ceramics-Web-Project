@@ -39,6 +39,8 @@ async function Product({ params }: Pick<PageProps<"/shop/[collection]/[product]"
   ]);
   // A piece is reached through its product's page
   if (!product || product.hidden || !collection || product.collection !== collection.slug) notFound();
+  // Its collection isn't open yet
+  if (collection.comingSoon) notFound();
 
   return (
     <article className="product-page">

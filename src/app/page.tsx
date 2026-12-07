@@ -19,6 +19,9 @@ const tiles: GalleryTile[] = [
   { col: 11, cols: 3, row: 10, rows: 2, phoneCols: 1, phoneRows: 1 }
 ]
 
+// Set to false to show the mosaic again
+const COMING_SOON = true
+
 export default function GalleryPage () {
   return (
     <>
@@ -26,7 +29,7 @@ export default function GalleryPage () {
         <h1>Gallery</h1>
       </section>
 
-      <Gallery tiles={tiles} />
+      {COMING_SOON ? <p className='coming-soon'>Coming soon</p> : <Gallery tiles={tiles} />}
     </>
   )
 }

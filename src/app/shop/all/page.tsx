@@ -25,7 +25,9 @@ export default function ShopAllPage() {
 
 async function ShopAll() {
   const catalogue = await getCatalogue();
-  const [collections, stored] = await Promise.all([catalogue.listCollections(), catalogue.listProducts()]);
+  const [all, stored] = await Promise.all([catalogue.listCollections(), catalogue.listProducts()]);
+  // Collections that aren't open yet are left out, with their products
+  const collections = all.filter((c) => !c.comingSoon);
   const products = mixCollections(collections, stored);
 
   // Same layout as a collection page (--count: see .collection in globals.sass)

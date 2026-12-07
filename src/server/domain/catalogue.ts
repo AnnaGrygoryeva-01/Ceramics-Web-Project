@@ -3,6 +3,7 @@ export type Collection = {
   name: string
   description: string
   image?: string // Card photo on the Shop page, a path inside /public
+  comingSoon?: boolean // Its page says "Coming soon" and its products aren't sold yet
 }
 
 // Lets the customer pick other products several times, e.g. the size of each

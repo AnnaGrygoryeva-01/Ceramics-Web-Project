@@ -36,6 +36,20 @@ async function Collection({ params }: Pick<PageProps<"/shop/[collection]">, "par
 
   const products = await catalogue.listProducts({ collection: collection.slug });
 
+  // Not open yet: the title and description, then just "Coming soon"
+  if (collection.comingSoon) {
+    return (
+      <div className={`collection collection--${collection.slug}`}>
+        <Link href="/shop">&larr; Back to shop</Link>
+        <header className="collection__header">
+          <h1>{collection.name}</h1>
+          <p>{collection.description}</p>
+        </header>
+        <p className="coming-soon">Coming soon</p>
+      </div>
+    );
+  }
+
   // The brushes are shown as one product: photos, then a choice of single brush
   // or set, and the sizes (see BrushShop)
   if (collection.slug === "brushes") {

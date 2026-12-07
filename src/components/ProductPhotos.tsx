@@ -104,7 +104,7 @@ export default function ProductPhotos({ product, sizes, priority, href, enlarge 
   if (pieces.length < 2) {
     return (
       <>
-        {linked(<ProductImage product={product} sizes={sizes} priority={priority} />, product.image, product.name)}
+        {linked(<ProductImage product={product} sizes={sizes} priority={priority} />, product.image, product.alt ?? product.name)}
         {lightbox}
       </>
     );
@@ -124,9 +124,14 @@ export default function ProductPhotos({ product, sizes, priority, href, enlarge 
             aria-label={`${name}, ${i + 1} of ${pieces.length}`}
           >
             {linked(
-              <PhotoOrPlaceholder src={piece.image} alt={piece.name} sizes={sizes} priority={priority && i === 0} />,
+              <PhotoOrPlaceholder
+                src={piece.image}
+                alt={piece.alt ?? piece.name}
+                sizes={sizes}
+                priority={priority && i === 0}
+              />,
               piece.image,
-              piece.name,
+              piece.alt ?? piece.name,
             )}
             {!piece.stock && <span className="carousel__sold">Sold</span>}
           </div>

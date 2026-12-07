@@ -31,6 +31,7 @@ export type Product = {
   size?: string // e.g. "6 × 7 cm"
   stock?: number // Not set for products with options, see ProductOptions
   image?: string // Path inside /public, e.g. "/products/brushes/brush-set.jpg"
+  alt?: string // What the photo shows, for screen readers; the name is used if missing
   options?: ProductOptions
   hidden?: boolean // A piece of another product, not listed on its own
 }

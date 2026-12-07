@@ -58,7 +58,8 @@ export default function PrivacyPage() {
       </p>
       <p>
         To send you news and offers, only if you ticked the box for them. This is based on your consent, which you can
-        withdraw at any time by replying to any of these emails or contacting me, and I&rsquo;ll stop.
+        withdraw at any time with the unsubscribe link in my waitlist and news emails, or by contacting me, and
+        I&rsquo;ll stop.
       </p>
       <p>I never sell your information.</p>
 
@@ -88,8 +89,9 @@ export default function PrivacyPage() {
         Order records are kept for 6 years after the end of the tax year of the sale, as HMRC requires. Messages are
         deleted once they&rsquo;ve been dealt with, and no later than 12 months after my last reply, unless they
         relate to an order. Waitlist emails are kept until the pieces you&rsquo;re waiting for are ready and
-        I&rsquo;ve let you know, or until you ask me to remove you. If you agreed to news and offers, your email is
-        kept for those until you unsubscribe.
+        I&rsquo;ve let you know, or until you unsubscribe or ask me to remove you. If you agreed to news and
+        offers, your email is kept for those until you unsubscribe. Unsubscribing deletes your email address from
+        all my lists straight away.
       </p>
 
       <h2>Cookies and your browser</h2>

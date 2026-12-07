@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { WaitlistEntry, WaitlistStore } from "../../ports/waitlist";
 import type { Database } from "./client";
 import { waitlist } from "./schema";
@@ -16,13 +16,22 @@ export function createWaitlistStore(db: Database): WaitlistStore {
       // Already on the list: say yes to promo emails if ticked now, keeping the
       // first time they agreed. Not ticked: leave the row as it is.
       if (!promoEmails) {
-        await insert.onConflictDoNothing();
-        return;
+        // No row comes back when they were already on the list
+        const rows = await insert.onConflictDoNothing().returning({ createdAt: waitlist.createdAt });
+        return { added: rows.length > 0 };
       }
-      await insert.onConflictDoUpdate({
-        target: [waitlist.email, waitlist.collection],
-        set: { promoEmails: true, promoConsentAt: sql`coalesce(${waitlist.promoConsentAt}, excluded.promo_consent_at)` },
-      });
+      const [row] = await insert
+        .onConflictDoUpdate({
+          target: [waitlist.email, waitlist.collection],
+          set: { promoEmails: true, promoConsentAt: sql`coalesce(${waitlist.promoConsentAt}, excluded.promo_consent_at)` },
+        })
+        .returning({ createdAt: waitlist.createdAt });
+      // An existing row keeps the time they first joined
+      return { added: row.createdAt.getTime() === at.getTime() };
+    },
+
+    async remove(email) {
+      await db.delete(waitlist).where(eq(waitlist.email, email));
     },
   };
 }

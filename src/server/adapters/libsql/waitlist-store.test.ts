@@ -37,6 +37,13 @@ test("one row per email and collection: joining again keeps the first signup", a
   ]);
 });
 
+test("says whether it was a new signup, with or without the tick", async () => {
+  expect(await store.join({ email: "ada@example.com", collection: "floral", promoEmails: false, at: monday })).toEqual({ added: true });
+  expect(await store.join({ email: "ada@example.com", collection: "floral", promoEmails: false, at: tuesday })).toEqual({ added: false });
+  expect(await store.join({ email: "ada@example.com", collection: "floral", promoEmails: true, at: tuesday })).toEqual({ added: false });
+  expect(await store.join({ email: "bo@example.com", collection: "floral", promoEmails: true, at: tuesday })).toEqual({ added: true });
+});
+
 test("joining again with the tick adds promo consent; without it never withdraws it", async () => {
   await store.join({ email: "ada@example.com", collection: "floral", promoEmails: false, at: monday });
   await store.join({ email: "ada@example.com", collection: "floral", promoEmails: true, at: tuesday });
@@ -46,4 +53,14 @@ test("joining again with the tick adds promo consent; without it never withdraws
   await store.join({ email: "ada@example.com", collection: "floral", promoEmails: true, at: new Date("2026-12-09") });
   // Still agreed, from when they first did
   expect(await rows()).toMatchObject([{ promoEmails: true, promoConsentAt: tuesday }]);
+});
+
+test("remove takes the email off every waitlist, and leaves everyone else", async () => {
+  await store.join({ email: "ada@example.com", collection: "floral", promoEmails: true, at: monday });
+  await store.join({ email: "ada@example.com", collection: "christmas", promoEmails: false, at: monday });
+  await store.join({ email: "bo@example.com", collection: "floral", promoEmails: false, at: monday });
+
+  await store.remove("ada@example.com");
+  await store.remove("ada@example.com"); // Twice is fine
+  expect((await rows()).map((r) => r.email)).toEqual(["bo@example.com"]);
 });

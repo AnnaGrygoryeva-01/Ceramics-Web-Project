@@ -19,7 +19,7 @@ An online shop for my hand-painted ceramics and traditional Petrykivka brushes, 
 - **Brush sets**: choose a single brush or a set of two or three, then the size of each brush. A set uses up the stock of the brushes picked for it
 - **Cart and checkout** with Stripe's embedded payment form, UK delivery priced at checkout, and free delivery over £30
 - **Stock that can't sell twice**: a piece is held while someone is paying, and released if they don't
-- **Waitlists** for upcoming collections, with an optional, unticked-by-default box for promotional emails
+- **Waitlists** for upcoming collections, with a confirmation email, an optional, unticked-by-default box for promotional emails, and a signed unsubscribe link that also works with Gmail's one-click Unsubscribe button
 - **Contact form** that emails me through Resend
 - **Light and dark themes**, a snowy background on the Christmas pages, and a layout that works from phones to wide screens
 - **Privacy page** written to match what the code actually collects
@@ -63,7 +63,7 @@ flowchart LR
 
 **Designing around the products.** The brushes started as five separate product cards. That made sense to the code but not to customers. I rebuilt them as a single page: the photos on the left, and a choice of single brush or set on the right. The photos have hover labels that name each size and bundle, so a customer can see what "medium" or "set of two" means. For the Christmas collection I built an old window out of slices of one picture, so it could stretch to any number of panes. It looked lovely, but it made the products harder to see, so I replaced it with the same clean cards as the rest of the shop.
 
-**Spam and privacy.** The contact and waitlist forms each have a hidden field that only bots fill in. On top of that, the waitlist ignores forms sent faster than a person could type and limits signups per visitor and per day. Bots are told they succeeded, so they don't learn to try another way. Promotional emails need an explicit tick, the moment of consent is stored, and the privacy page lists exactly what's collected and why.
+**Spam and privacy.** The contact and waitlist forms each have a hidden field that only bots fill in. On top of that, the waitlist ignores forms sent faster than a person could type and limits signups per visitor and per day. Bots are told they succeeded, so they don't learn to try another way. Promotional emails need an explicit tick, and the moment of consent is stored. Every email has an unsubscribe link signed with a secret key, so nobody can unsubscribe someone else by editing it, and no tokens need storing. The link opens a page with a button rather than unsubscribing straight away, because some email services open every link to scan it. The privacy page lists exactly what's collected and why.
 
 ### Challenges
 
@@ -73,7 +73,7 @@ flowchart LR
 
 ### What I'd do next
 
-- Send waitlist confirmation emails with an unsubscribe link, and "back in stock" alerts for sold-out pieces
+- "Back in stock" alerts for sold-out pieces
 - A small admin page for orders, stock and the waitlist, so changing stock doesn't need a deploy
 - Automatic tests on every pull request, plus an end-to-end test of the full checkout with a Stripe test card
 - The floral collection and the gallery, both currently "coming soon"

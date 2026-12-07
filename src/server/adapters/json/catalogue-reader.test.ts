@@ -108,6 +108,19 @@ describe("createJsonCatalogueReader", () => {
     expect(await sized.getProduct("tree")).toMatchObject({ size: "5 × 7 cm" });
   });
 
+  test("extra photos belong to the product, whatever its kind, and never to its pieces", async () => {
+    const photos = [{ image: "/more.jpg", alt: "More" }];
+    const withPhotos = createJsonCatalogueReader({
+      ...files,
+      products: { xmas: [{ ...pieces, photos }, { ...lone, photos }], kitchen: [{ ...plain, photos }, { ...set, photos }] },
+    });
+    for (const slug of ["star", "tree", "jug", "pair"]) {
+      expect(await withPhotos.getProduct(slug)).toMatchObject({ photos });
+    }
+    expect(await withPhotos.getProduct("star-01")).not.toHaveProperty("photos");
+    expect(await reader.getProduct("jug")).not.toHaveProperty("photos"); // None given
+  });
+
   test("a single variant is just the product's own stock and photo", async () => {
     expect(await reader.getProduct("tree")).toMatchObject({ stock: 1, image: "/tree-01.jpg", alt: "A green tree" });
     expect(await reader.getProduct("tree")).not.toHaveProperty("options");
@@ -153,6 +166,7 @@ describe("checkCatalogue", () => {
             { ...lone, slug: "angel", price: undefined, variants: [{ slug: "y", label: "A", price: 0, stock: 1 }] },
             { ...lone, slug: "bell", price: undefined },
             { ...plain, slug: "cup", alt: undefined },
+            { ...plain, slug: "bowl", photos: [{ image: "/b.jpg", alt: " " }, { image: "", alt: "x" }] },
             { ...lone, slug: "bauble", variants: [{ slug: "bauble-01", label: "No. 1", image: "/b.jpg", stock: 1 }] },
           ],
           garden: [],
@@ -171,6 +185,8 @@ describe("checkCatalogue", () => {
       "y: price must be whole pence above 0",
       "bell: price must be whole pence above 0",
       "cup: the photo needs alt text",
+      "bowl: extra photo 1 needs alt text",
+      "bowl: extra photo 2 has no photo",
       "bauble-01: the photo needs alt text",
     ]);
   });

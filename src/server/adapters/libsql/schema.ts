@@ -1,4 +1,4 @@
-import { foreignKey, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, foreignKey, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { ORDER_STATUSES } from "../../domain/order";
 
 // Don't add check() constraints. drizzle-kit 0.31.11 attaches every table's checks
@@ -8,8 +8,8 @@ import { ORDER_STATUSES } from "../../domain/order";
 // Foreign keys never cascade on delete, so a table rebuild can't wipe the rows
 // pointing at it.
 
-// Collections and products aren't here: they live in the JSON files under
-// src/data. Orders name products by slug, copying what they need to keep.
+// Orders name products by slug, copying the name and price they need to keep, so
+// editing or deleting a product never changes an order.
 
 export const orders = sqliteTable("orders", {
   id: text().primaryKey(), // UUID
@@ -75,3 +75,55 @@ export const waitlist = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.email, t.collection] })],
 );
+
+// The catalogue, edited in the admin pages. Laid out like the old JSON files
+// (see ProductFileEntry), which `npm run db:import` copies in once. Rows keep
+// their order with `position`.
+export const collections = sqliteTable("collections", {
+  slug: text().primaryKey(),
+  name: text().notNull(),
+  description: text().notNull(),
+  image: text(), // Card photo on the Shop page
+  comingSoon: integer("coming_soon", { mode: "boolean" }).notNull().default(false),
+  waitlist: integer({ mode: "boolean" }).notNull().default(false),
+  position: integer().notNull(),
+});
+
+// A product has its own stock, or options (a set using up other products'
+// stock, kept as JSON), or pieces (product_pieces)
+export const products = sqliteTable("products", {
+  slug: text().primaryKey(),
+  collection: text().notNull().references(() => collections.slug),
+  name: text().notNull(),
+  price: integer(), // In pence. Not set when every piece has its own price
+  description: text().notNull(),
+  size: text(),
+  image: text(),
+  alt: text(),
+  stock: integer(),
+  options: text({ mode: "json" }).$type<{ label: string; count: number; values: Record<string, string> }>(),
+  photos: text({ mode: "json" }).$type<{ image: string; alt: string }[]>(), // More photos, after the main one
+  position: integer().notNull(),
+});
+
+// One-of-a-kind pieces of a product, each with its own photo and stock
+export const productPieces = sqliteTable("product_pieces", {
+  slug: text().primaryKey(),
+  product: text().notNull().references(() => products.slug),
+  label: text().notNull(), // e.g. "No. 2"
+  price: integer(),
+  size: text(),
+  image: text(),
+  alt: text(),
+  stock: integer().notNull(),
+  position: integer().notNull(),
+});
+
+// Photos uploaded in the admin pages, served at /media/<id>.jpg. Stored here as
+// the server's own disk is replaced on every deploy. Shrunk on upload.
+export const media = sqliteTable("media", {
+  id: text().primaryKey(),
+  contentType: text("content_type").notNull(),
+  data: blob({ mode: "buffer" }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});

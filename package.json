@@ -12,6 +12,8 @@
     "publish": "./build-push.sh",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
+    "db:import": "tsx --env-file=.env scripts/import-catalogue.ts",
+    "admin:password": "tsx scripts/admin-password.ts",
     "stock": "tsx --env-file=.env scripts/stock.ts"
   },
   "dependencies": {

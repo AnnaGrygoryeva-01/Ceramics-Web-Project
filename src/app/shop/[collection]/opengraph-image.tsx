@@ -3,18 +3,12 @@ import { renderShareCard, shareCardSize, shareCardType, shorten } from "@/server
 
 type Params = { collection: string };
 
-// One picture per collection page, described by the collection's name
-export async function generateImageMetadata({ params }: { params: Params | Promise<Params> }) {
-  const collection = await catalogueReader.getCollection((await params).collection);
-  return [
-    {
-      id: "card",
-      alt: collection ? `${collection.name} from Anna Gry Ceramics` : "Anna Gry Ceramics",
-      size: shareCardSize,
-      contentType: shareCardType,
-    },
-  ];
-}
+// A fixed description, as this is set up while the site is built, when the
+// catalogue (in the database) can't be read. The page's own title and
+// description go alongside it in the preview.
+export const alt = "A collection from Anna Gry Ceramics";
+export const size = shareCardSize;
+export const contentType = shareCardType;
 
 // The collection's photo, name and description. Its product pages have their own.
 export default async function Image({ params }: { params: Promise<Params> }) {

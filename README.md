@@ -21,7 +21,7 @@ An online shop for my hand-painted ceramics and traditional Petrykivka brushes, 
 - **Stock that can't sell twice**: a piece is held while someone is paying, and released if they don't
 - **Waitlists** for upcoming collections, with a confirmation email, an optional, unticked-by-default box for promotional emails, and a signed unsubscribe link that also works with Gmail's one-click Unsubscribe button
 - **Contact form** that emails me through Resend
-- **A private admin area** at a secret address, behind a login: orders to post with each customer's address, marking orders shipped, customers and their totals, waitlist signups, and adding or editing products, one-of-a-kind pieces, sets and collections with photo uploads. Changes show in the shop straight away
+- **A private admin area** at a secret address, behind a login: orders to post with each customer's address, marking orders shipped, customers and their totals, waitlist signups, and adding or editing products, one-of-a-kind pieces, sets and collections. Photos are cropped in the browser to the exact shape of the shop's frames before uploading, products can have several photos, and products and collections can be put in any order. Changes show in the shop straight away
 - **Link previews**: every product and collection has its own generated share image (photo, name and price on the site's colours), so links shared on WhatsApp, Instagram or iMessage show a proper preview
 - **Light and dark themes**, a snowy background on the Christmas pages, and a layout that works from phones to wide screens
 - **Privacy page** written to match what the code actually collects
@@ -78,7 +78,6 @@ flowchart LR
 ### What I'd do next
 
 - "Back in stock" alerts for sold-out pieces
-- A small admin page for orders, stock and the waitlist, so changing stock doesn't need a deploy
 - Automatic tests on every pull request, plus an end-to-end test of the full checkout with a Stripe test card
 - The floral collection and the gallery, both currently "coming soon"
 
@@ -130,12 +129,14 @@ To test Stripe payments locally, forward webhooks with `stripe listen --forward-
 
 ## Testing
 
-281 tests across 36 files cover the pieces where a mistake would cost money or trust:
+346 tests across 45 files cover the pieces where a mistake would cost money or trust:
 
 - **Pricing and stock rules**: sets, one-of-a-kind pieces, delivery, free delivery over £30
 - **Database stores** run against a real SQLite database in a temporary file, created from the same schema as production, so tests never touch the live data. They check that the last piece can only be ordered once and that a repeated message from Stripe changes nothing
-- **API routes and server actions**: checkout, the Stripe webhook (including forged messages), the contact form and waitlist (including the spam checks)
-- **Components**: the cart, add-to-cart limits, option pickers, the photo carousel and the gallery
+- **API routes and server actions**: checkout, the Stripe webhook (including forged messages), the contact form and waitlist (including the spam checks), and unsubscribing
+- **The admin**: password hashing and signed logins (expired, forged and extended ones are refused), every catalogue edit checked against the whole shop, stock shown as what's left, photo processing (which strips where a photo was taken), and the crop maths
+- **Moving the catalogue into the database**: the real product files are imported into a test database and read back unchanged
+- **Components**: the cart, add-to-cart limits, option pickers, the photo carousel (pieces and extra photos) and the gallery
 - **The real product files** are checked for mistakes, such as a missing photo or invalid stock, before every deploy
 
 ## Deployment

@@ -397,6 +397,10 @@ footer
   object-position: top
   opacity: 50%
 
+  // Softer at night: the white flakes stand out much more on the dark sky
+  :root[data-theme="night"] &
+    opacity: 22%
+
 // Added by SnowBackground when arriving from another page, in step with the gradient
 .snow--fade-in
   animation: snow-fade-in 4s ease

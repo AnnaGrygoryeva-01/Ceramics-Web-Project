@@ -1,36 +1,137 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Anna Gry Ceramics
 
-## Getting Started
+An online shop for my hand-painted ceramics and traditional Petrykivka brushes, designed and built from scratch.
 
-First, run the development server:
+**Live site: [annagryceramics.com](https://annagryceramics.com)**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![The shop page, with a card for each collection](docs/screenshots/shop.jpg)
+
+| Petrykivka brushes: one page for single brushes and sets | On a phone |
+| --- | --- |
+| ![The brushes page, with "Bundle of 2" showing while the pointer is over two brushes](docs/screenshots/brushes.jpg) | ![The brushes page on a phone](docs/screenshots/brushes-phone.jpg) |
+
+![The Christmas collection, with sold-out ornaments on a snowy background](docs/screenshots/christmas.jpg)
+
+## What it does
+
+- **Collections and products** with photo carousels, sorting by price or availability, and a "Shop All" mix of everything
+- **One-of-a-kind pieces**: each ornament design comes in several individually photographed pieces, and the customer picks the exact one they'll receive
+- **Brush sets**: choose a single brush or a set of two or three, then the size of each brush. A set uses up the stock of the brushes picked for it
+- **Cart and checkout** with Stripe's embedded payment form, UK delivery priced at checkout, and free delivery over £30
+- **Stock that can't sell twice**: a piece is held while someone is paying, and released if they don't
+- **Waitlists** for upcoming collections, with an optional, unticked-by-default box for promotional emails
+- **Contact form** that emails me through Resend
+- **Light and dark themes**, a snowy background on the Christmas pages, and a layout that works from phones to wide screens
+- **Privacy page** written to match what the code actually collects
+
+## Tech stack
+
+| | |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript |
+| Styling | Sass, hand-written, no UI library |
+| Payments | Stripe Embedded Checkout and signed webhooks |
+| Database | Turso (hosted libSQL/SQLite) with Drizzle ORM |
+| Email | Resend |
+| Testing | Vitest, React Testing Library, real temporary databases |
+| Hosting | Docker image on DigitalOcean App Platform (London) |
+
+## Case study
+
+### The problem
+
+I make ceramics by hand: Christmas ornaments, floral pieces, and the brushes used for Petrykivka, a Ukrainian folk painting style recognised by UNESCO. Many pieces are one of a kind, so the shop has to say exactly which piece you're buying, and must never sell the same piece to two people. I wanted a site that feels like the work itself, calm and hand-made, rather than a marketplace template.
+
+### Key decisions
+
+**Never selling a piece twice.** With one-of-a-kind stock, two people paying for the last ornament at the same moment is a real risk. When checkout starts, the server prices the order from the product files, never trusting prices from the browser. It then checks stock and saves the order as *pending* in a single database transaction, so two orders can't both pass the check. A pending order holds its pieces for 35 minutes: Stripe's payment session lasts 30, and the extra five cover a late message from Stripe. A signed webhook from Stripe then marks the order paid or cancelled. Webhooks can be repeated, so recording one twice changes nothing.
+
+**Products in files, orders in a database.** Products started in the database, but I moved them into JSON files in the repository. Product details change rarely and are easy to review and version alongside the photos, and the shop pages can be built without a database at all. The database only holds what changes at runtime: orders, the stock they hold, and waitlist signups. The stock shown on the site is the files' stock minus what orders hold.
+
+**Separating the shop's rules from the services.** The server code is organised so the business rules don't depend on Stripe, Turso or Next.js. The rules are pricing an order, checking stock and placing an order. They talk to small interfaces ("ports") such as an order store or a payment gateway, and the real services plug in behind them. This keeps the important logic easy to test, and a service could be swapped without touching it.
+
+```mermaid
+flowchart LR
+  Browser -->|add to cart, check out| App[Next.js app]
+  App -->|price, check stock, save pending order| DB[(Turso)]
+  App -->|create payment session| Stripe
+  Browser -->|pays in embedded form| Stripe
+  Stripe -->|signed webhook: paid or expired| App
+  App -->|mark order paid or cancelled| DB
+  Files[Product JSON files] --> App
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Designing around the products.** The brushes started as five separate product cards. That made sense to the code but not to customers. I rebuilt them as a single page: the photos on the left, and a choice of single brush or set on the right. The photos have hover labels that name each size and bundle, so a customer can see what "medium" or "set of two" means. For the Christmas collection I built an old window out of slices of one picture, so it could stretch to any number of panes. It looked lovely, but it made the products harder to see, so I replaced it with the same clean cards as the rest of the shop.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Spam and privacy.** The contact and waitlist forms each have a hidden field that only bots fill in. On top of that, the waitlist ignores forms sent faster than a person could type and limits signups per visitor and per day. Bots are told they succeeded, so they don't learn to try another way. Promotional emails need an explicit tick, the moment of consent is stored, and the privacy page lists exactly what's collected and why.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Challenges
 
-## Learn More
+- **A 512 MB server.** The site runs on DigitalOcean's smallest instance. Resizing several photos at once got the container killed for running out of memory. I tuned the image library's threads and Node's memory limits in the Dockerfile so it fits comfortably.
+- **Photos from a phone.** iPhone photos are HEIC, which most browsers can't display. I convert them to JPEG and let Next.js serve them at the right size for each screen.
+- **Small interaction details.** A card that flips on hover kept jittering, because the hover was attached to the card itself, which is edge-on halfway through the flip. Moving the hover to a still frame around the card fixed it.
 
-To learn more about Next.js, take a look at the following resources:
+### What I'd do next
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Send waitlist confirmation emails with an unsubscribe link, and "back in stock" alerts for sold-out pieces
+- A small admin page for orders, stock and the waitlist, so changing stock doesn't need a deploy
+- Automatic tests on every pull request, plus an end-to-end test of the full checkout with a Stripe test card
+- The floral collection and the gallery, both currently "coming soon"
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+src/
+  app/              Pages, API routes and server actions (Next.js App Router)
+  components/       React components: product photos, cart buttons, forms
+  data/             Collections and products as JSON, delivery prices
+  lib/              Code shared by the browser and server: cart, formatting
+  server/
+    domain/         Pure rules: pricing an order, what stock an order needs
+    application/    Use cases: place an order, record a payment, join a waitlist
+    ports/          Interfaces the use cases depend on
+    adapters/       Turso (Drizzle), Stripe, Resend and the JSON product files
+    composition.ts  Plugs the adapters into the ports
+  test/             Test helpers and fixtures
+scripts/stock.ts    Prints made, sold, in checkout and left for every product
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Running it locally
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+You'll need Node.js 24, and test keys from Stripe, Turso and Resend for checkout, orders and email. Browsing the shop works without any of them.
+
+```bash
+npm install
+cp .env.example .env   # then fill in the keys
+npm run dev            # http://localhost:3000
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the development server |
+| `npm test` | Runs the test suite |
+| `npm run coverage` | Runs the tests with a coverage report |
+| `npm run lint` | Checks the code with ESLint |
+| `npm run db:push` | Applies schema changes to the database (there are no migration files) |
+| `npm run db:studio` | Opens Drizzle Studio to browse orders and waitlist signups |
+| `npm run stock` | Prints what's left of every product |
+
+To test Stripe payments locally, forward webhooks with `stripe listen --forward-to localhost:3000/api/stripe/webhook` and use Stripe's test cards.
+
+## Testing
+
+281 tests across 36 files cover the pieces where a mistake would cost money or trust:
+
+- **Pricing and stock rules**: sets, one-of-a-kind pieces, delivery, free delivery over £30
+- **Database stores** run against a real SQLite database in a temporary file, created from the same schema as production, so tests never touch the live data. They check that the last piece can only be ordered once and that a repeated message from Stripe changes nothing
+- **API routes and server actions**: checkout, the Stripe webhook (including forged messages), the contact form and waitlist (including the spam checks)
+- **Components**: the cart, add-to-cart limits, option pickers, the photo carousel and the gallery
+- **The real product files** are checked for mistakes, such as a missing photo or invalid stock, before every deploy
+
+## Deployment
+
+`./build-push.sh` runs the tests, builds a Docker image and pushes it to Docker Hub. `./deploy.sh` puts a chosen image live on DigitalOcean App Platform with the settings in `.do/app.json`. Each image has its own tag, so rolling back is `./deploy.sh <previous-tag>`.
+
+## Thanks
+
+Thanks to [Vorashil Farzaliyev](https://github.com/Vorashil) for the Docker and DigitalOcean deployment setup and early backend work.

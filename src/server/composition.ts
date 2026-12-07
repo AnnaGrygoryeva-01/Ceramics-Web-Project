@@ -1,17 +1,17 @@
 import "server-only";
-import { catalogueFiles } from "@/data/catalogue";
+import { cacheTag } from "next/cache";
 import shippingRates from "@/data/shipping.json";
 import { createJsonCatalogueReader } from "./adapters/json/catalogue-reader";
+import { createCatalogueStore, createMediaStore } from "./adapters/libsql/catalogue-store";
 import { createDatabase } from "./adapters/libsql/client";
 import { createOrderStore } from "./adapters/libsql/order-store";
+import { createShopRecords } from "./adapters/libsql/shop-records";
 import { createWaitlistStore } from "./adapters/libsql/waitlist-store";
 import { createResendMailer } from "./adapters/resend/mailer";
 import { oneClickUnsubscribeUrl, unsubscribeUrl } from "./application/unsubscribe";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { createStripeGateway } from "./adapters/stripe/payment-gateway";
-
-// The catalogue comes from the JSON files, so browsing the shop needs no database
-export const catalogueReader = createJsonCatalogueReader(catalogueFiles);
+import type { CatalogueReader } from "./ports/catalogue";
 
 function required(name: string) {
   const value = process.env[name];
@@ -24,6 +24,47 @@ let database: ReturnType<typeof createDatabase> | undefined;
 function getDatabase() {
   database ??= createDatabase({ url: required("DATABASE_URL"), authToken: process.env.DATABASE_TOKEN || undefined });
   return database;
+}
+
+let catalogueStore: ReturnType<typeof createCatalogueStore> | undefined;
+
+// Where the catalogue is kept and edited (the admin pages write here)
+export function getCatalogueStore() {
+  catalogueStore ??= createCatalogueStore(getDatabase());
+  return catalogueStore;
+}
+
+// Photos uploaded in the admin pages
+export function getMediaStore() {
+  return createMediaStore(getDatabase());
+}
+
+// Cached catalogue data carries this tag. Admin saves refresh it (updateTag),
+// so the shop shows a change on the next request.
+export const CATALOGUE_TAG = "catalogue";
+
+// The whole catalogue, read from the database once and then cached: it's small,
+// and changes only when edited in the admin pages
+async function loadCatalogue() {
+  "use cache";
+  cacheTag(CATALOGUE_TAG);
+  return getCatalogueStore().load();
+}
+
+const reader = async () => createJsonCatalogueReader(await loadCatalogue());
+
+// How the shop reads the catalogue. The same logic as when it lived in JSON
+// files: the stored entries become products, sets and one-of-a-kind pieces.
+export const catalogueReader: CatalogueReader = {
+  listCollections: async () => (await reader()).listCollections(),
+  getCollection: async (slug) => (await reader()).getCollection(slug),
+  listProducts: async (filter) => (await reader()).listProducts(filter),
+  getProduct: async (slug) => (await reader()).getProduct(slug),
+};
+
+// Orders, customers and the waitlist, as the admin pages see them
+export function getShopRecords() {
+  return createShopRecords(getDatabase());
 }
 
 let orderStore: ReturnType<typeof createOrderStore> | undefined;

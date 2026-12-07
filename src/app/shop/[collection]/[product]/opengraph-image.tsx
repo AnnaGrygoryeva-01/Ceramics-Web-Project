@@ -12,17 +12,12 @@ async function findProduct({ collection, product: slug }: Params) {
   return product;
 }
 
-export async function generateImageMetadata({ params }: { params: Params | Promise<Params> }) {
-  const product = await findProduct(await params);
-  return [
-    {
-      id: "card",
-      alt: product ? (product.alt ?? product.name) : "Anna Gry Ceramics",
-      size: shareCardSize,
-      contentType: shareCardType,
-    },
-  ];
-}
+// A fixed description, as this is set up while the site is built, when the
+// catalogue (in the database) can't be read. The page's own title and
+// description go alongside it in the preview.
+export const alt = "A product from Anna Gry Ceramics";
+export const size = shareCardSize;
+export const contentType = shareCardType;
 
 // The product's photo, name and price. Pieces of one design can differ in
 // price, so then it's "From" the cheapest (the product's own price).

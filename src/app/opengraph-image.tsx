@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { catalogueReader } from "@/server/composition";
 import { renderShareCard, shareCardSize, shareCardType } from "@/server/og/share-card";
 
@@ -7,6 +8,9 @@ export const size = shareCardSize;
 export const contentType = shareCardType;
 
 export default async function Image() {
+  // Made when first asked for, not at build time: the collections come from the
+  // database, which the build can't reach
+  await connection();
   const collections = await catalogueReader.listCollections();
   return renderShareCard({
     photos: collections.flatMap((c) => (c.image ? [c.image] : [])),

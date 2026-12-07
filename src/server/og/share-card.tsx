@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
+import { getMediaStore } from "../composition";
 
 // The picture shown when a page is shared (WhatsApp, Instagram, iMessage,
 // Facebook...): photos on the left, the name and a line or two on the right,
@@ -33,11 +34,22 @@ const logo = readFile(join(process.cwd(), "public/logo-mark.png")).then(async (f
 
 const dataUrl = (buffer: Buffer, type: string) => `data:${type};base64,${buffer.toString("base64")}`;
 
-// A photo from /public shrunk to the size it's drawn at, so the card is quick to
-// make. Cropped to fill, like the site's cards. Missing photos are left out.
+// A photo's bytes: one uploaded in the admin pages (/media/…), or a file in /public
+async function photoFile(path: string) {
+  const uploaded = path.match(/^\/media\/([a-f0-9]{32})\./);
+  if (uploaded) {
+    const photo = await getMediaStore().get(uploaded[1]);
+    if (!photo) throw new Error(`No uploaded photo ${path}`);
+    return Buffer.from(photo.data);
+  }
+  return readFile(join(process.cwd(), "public", path));
+}
+
+// A photo shrunk to the size it's drawn at, so the card is quick to make.
+// Cropped to fill, like the site's cards. Missing photos are left out.
 async function photo(path: string, width: number, height: number) {
   try {
-    const file = await readFile(join(process.cwd(), "public", path));
+    const file = await photoFile(path);
     const jpeg = await sharp(file).resize(width, height, { fit: "cover" }).jpeg({ quality: 85 }).toBuffer();
     return dataUrl(jpeg, "image/jpeg");
   } catch {

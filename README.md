@@ -21,6 +21,7 @@ An online shop for my hand-painted ceramics and traditional Petrykivka brushes, 
 - **Stock that can't sell twice**: a piece is held while someone is paying, and released if they don't
 - **Waitlists** for upcoming collections, with a confirmation email, an optional, unticked-by-default box for promotional emails, and a signed unsubscribe link that also works with Gmail's one-click Unsubscribe button
 - **Contact form** that emails me through Resend
+- **A private admin area** at a secret address, behind a login: orders to post with each customer's address, marking orders shipped, customers and their totals, waitlist signups, and adding or editing products, one-of-a-kind pieces, sets and collections with photo uploads. Changes show in the shop straight away
 - **Link previews**: every product and collection has its own generated share image (photo, name and price on the site's colours), so links shared on WhatsApp, Instagram or iMessage show a proper preview
 - **Light and dark themes**, a snowy background on the Christmas pages, and a layout that works from phones to wide screens
 - **Privacy page** written to match what the code actually collects
@@ -47,7 +48,9 @@ I make ceramics by hand: Christmas ornaments, floral pieces, and the brushes use
 
 **Never selling a piece twice.** With one-of-a-kind stock, two people paying for the last ornament at the same moment is a real risk. When checkout starts, the server prices the order from the product files, never trusting prices from the browser. It then checks stock and saves the order as *pending* in a single database transaction, so two orders can't both pass the check. A pending order holds its pieces for 35 minutes: Stripe's payment session lasts 30, and the extra five cover a late message from Stripe. A signed webhook from Stripe then marks the order paid or cancelled. Webhooks can be repeated, so recording one twice changes nothing.
 
-**Products in files, orders in a database.** Products started in the database, but I moved them into JSON files in the repository. Product details change rarely and are easy to review and version alongside the photos, and the shop pages can be built without a database at all. The database only holds what changes at runtime: orders, the stock they hold, and waitlist signups. The stock shown on the site is the files' stock minus what orders hold.
+**Where the products live.** Products started in the database, then moved into JSON files in the repository, which were easy to review and kept the shop buildable without a database. Once I wanted to add and edit products myself from an admin page, they moved back into the database. Because the shop reads products through one small interface, the move didn't touch the pages, the cart or checkout: a database store replaced the file reader, reusing its logic, and a test imports the real files and checks every product comes back unchanged. Reads are cached and each admin save refreshes the cache, so the shop stays fast and changes show immediately. Stock is stored as how many were made; the shop and the admin show that minus what orders hold.
+
+**A safe admin.** The admin lives at a secret address, but that only hides the door: every page, form and upload checks a signed login cookie, which is HTTP-only, strict about other sites, sent only to the admin's address, and expires after 12 hours. The password is stored only as a salted scrypt hash, wrong guesses are rate-limited, and logged-out requests never receive any data. Every edit is checked against the whole catalogue before it's saved, so the shop can't be left with a missing price or a set pointing at a deleted product. Uploaded photos are shrunk in the browser, then re-saved on the server, which also removes hidden details such as where a photo was taken.
 
 **Separating the shop's rules from the services.** The server code is organised so the business rules don't depend on Stripe, Turso or Next.js. The rules are pricing an order, checking stock and placing an order. They talk to small interfaces ("ports") such as an order store or a payment gateway, and the real services plug in behind them. This keeps the important logic easy to test, and a service could be swapped without touching it.
 
@@ -94,16 +97,20 @@ src/
     adapters/       Turso (Drizzle), Stripe, Resend and the JSON product files
     composition.ts  Plugs the adapters into the ports
   test/             Test helpers and fixtures
-scripts/stock.ts    Prints made, sold, in checkout and left for every product
+src/app/admin/      The admin pages, reached only at the secret path (see src/proxy.ts)
+scripts/            stock report, the one-time product import, and making an admin password
 ```
 
 ## Running it locally
 
-You'll need Node.js 24, and test keys from Stripe, Turso and Resend for checkout, orders and email. Browsing the shop works without any of them.
+You'll need Node.js 24, and test keys from Stripe and Resend for checkout and email. Development uses a local SQLite file rather than the live database, so trying things out in the admin never changes the real shop.
 
 ```bash
 npm install
 cp .env.example .env   # then fill in the keys
+echo "DATABASE_URL=file:./local.db" > .env.development.local
+DATABASE_URL=file:./local.db npm run db:push      # create the tables
+DATABASE_URL=file:./local.db npx tsx scripts/import-catalogue.ts   # copy in the products
 npm run dev            # http://localhost:3000
 ```
 
@@ -115,6 +122,8 @@ npm run dev            # http://localhost:3000
 | `npm run lint` | Checks the code with ESLint |
 | `npm run db:push` | Applies schema changes to the database (there are no migration files) |
 | `npm run db:studio` | Opens Drizzle Studio to browse orders and waitlist signups |
+| `npm run db:import` | Copies the products from the JSON files into an empty database, once |
+| `npm run admin:password` | Makes a new admin password and the hash to put in `.env` |
 | `npm run stock` | Prints what's left of every product |
 
 To test Stripe payments locally, forward webhooks with `stripe listen --forward-to localhost:3000/api/stripe/webhook` and use Stripe's test cards.

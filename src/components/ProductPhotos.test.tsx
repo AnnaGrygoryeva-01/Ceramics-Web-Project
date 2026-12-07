@@ -120,3 +120,62 @@ describe("ProductPhotos", () => {
     expect(current()).toHaveAccessibleName("Show No. 2");
   });
 });
+
+test("a sold-out product with one photo is labelled Sold, like a sold piece; one in stock isn't", () => {
+  const { unmount } = render(<ProductPhotos product={fixture("mug")} sizes="300px" />); // Stock 0
+  expect(screen.getByText("Sold")).toBeInTheDocument();
+  unmount();
+  render(<ProductPhotos product={fixture("vase")} sizes="300px" />);
+  expect(screen.queryByText("Sold")).toBeNull();
+});
+
+describe("ProductPhotos with extra photos", () => {
+  const photos = [
+    { image: "/side.jpg", alt: "From the side" },
+    { image: "/box.jpg", alt: "In its gift box" },
+  ];
+
+  test("a single product's page shows its photo then the extras; its card keeps one photo", async () => {
+    const user = userEvent.setup();
+    const vase = { ...fixture("vase"), photos };
+    const { unmount } = render(<ProductPhotos product={vase} sizes="300px" enlarge morePhotos />);
+    expect(screen.getAllByRole("group", { name: /of 3$/ })).toHaveLength(3);
+    expect(current()).toHaveAccessibleName("Show Photo 1");
+    await user.click(screen.getByRole("button", { name: "Next photo" }));
+    expect(current()).toHaveAccessibleName("Show Photo 2");
+    expect(screen.getByRole("button", { name: "Enlarge: In its gift box" })).toBeInTheDocument();
+    unmount();
+
+    render(<ProductPhotos product={vase} sizes="300px" href="/shop/floral/vase" />);
+    expect(document.querySelector(".carousel")).toBeNull();
+  });
+
+  test("with pieces, the extras come after them, and visiting one keeps the piece picked", async () => {
+    const user = userEvent.setup();
+    const bauble = { ...fixture("bauble"), photos };
+    render(
+      <PieceChoiceProvider>
+        <ProductPhotos product={bauble} sizes="300px" enlarge morePhotos />
+        <AddToCartButton product={bauble} />
+      </PieceChoiceProvider>,
+    );
+    const dots = within(document.querySelector(".carousel__dots") as HTMLElement).getAllByRole("button");
+    expect(dots.map((d) => d.getAttribute("aria-label"))).toEqual([
+      "Show No. 1",
+      "Show No. 2",
+      "Show No. 3",
+      "Show Extra photo 1",
+      "Show Extra photo 2",
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "Show No. 3" }));
+    await user.click(screen.getByRole("button", { name: "Next photo" }));
+    expect(current()).toHaveAccessibleName("Show Extra photo 1");
+    expect(picker()).toHaveAccessibleName("Piece No. 3"); // Still picked
+
+    // Picking another piece goes back to its photo
+    await user.click(picker());
+    await user.click(screen.getByRole("option", { name: "No. 1" }));
+    expect(current()).toHaveAccessibleName("Show No. 1");
+  });
+});

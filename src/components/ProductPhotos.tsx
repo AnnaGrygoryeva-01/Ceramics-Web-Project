@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { isSoldOut } from "@/lib/cart-stock";
 import { useProductLookup } from "@/lib/catalogue-store";
 import type { Product } from "@/lib/products";
 import { getPieces, usePiece } from "./PieceChoice";
@@ -15,19 +16,63 @@ type Props = {
   priority?: boolean;
   href?: string; // Makes the photos a link, e.g. to the product page from a card
   enlarge?: boolean; // Clicking a photo shows it large, over the blurred page
+  morePhotos?: boolean; // Adds the product's extra photos (its own page; cards keep one photo)
 };
 
-// The product's photo, or for a product with pieces a carousel of every piece,
-// in step with the piece picker. Arrows, dots, or swiping move between them.
-export default function ProductPhotos({ product, sizes, priority, href, enlarge }: Props) {
+// One photo in the carousel: a piece the customer can pick, or an extra photo
+type Slide = { key: string; src?: string; alt: string; label: string; piece?: string; sold?: boolean };
+
+// The product's photo, or a carousel: every piece of a product with pieces, in
+// step with the piece picker, then (on its page) the product's extra photos.
+// Arrows, dots, or swiping move between them; landing on a piece picks it.
+export default function ProductPhotos({ product, sizes, priority, href, enlarge, morePhotos }: Props) {
   const getProduct = useProductLookup();
   const [picked, setPicked] = usePiece(product.options);
   const pieces = getPieces(product, getProduct);
+  const extras = morePhotos ? (product.photos ?? []) : [];
+
+  const slides: Slide[] = [
+    ...(pieces.length > 0
+      ? pieces.map(({ name, piece }) => ({
+          key: name,
+          src: piece.image,
+          alt: piece.alt ?? piece.name,
+          label: name,
+          piece: name,
+          sold: !piece.stock,
+        }))
+      : [{ key: "main", src: product.image, alt: product.alt ?? product.name, label: "Photo 1" }]),
+    // Numbered after the main photo, or on their own after pieces ("No. 1", "No. 2", "Extra photo 1")
+    ...extras.map((photo, i) => ({
+      key: `extra-${i}`,
+      src: photo.image,
+      alt: photo.alt,
+      label: pieces.length > 0 ? `Extra photo ${i + 1}` : `Photo ${i + 2}`,
+    })),
+  ];
+  const piecesOnly = extras.length === 0;
+
+  // The slide showing: the picked piece's, unless an extra photo was moved to
+  // while that piece was picked (picking another piece goes back to its photo)
+  const [onExtra, setOnExtra] = useState<{ index: number; picked?: string }>();
+  const pieceIndex = Math.max(0, slides.findIndex((s) => s.piece !== undefined && s.piece === picked));
+  const index = onExtra && onExtra.picked === picked ? onExtra.index : pieceIndex;
+
+  function go(i: number) {
+    const slide = slides[i];
+    if (!slide) return;
+    if (slide.piece !== undefined) {
+      setPicked(slide.piece);
+      setOnExtra(undefined);
+    } else {
+      setOnExtra({ index: i, picked });
+    }
+  }
+
   const trackRef = useRef<HTMLDivElement>(null);
-  const index = Math.max(0, pieces.findIndex((p) => p.name === picked));
   const scrolled = useRef(false);
 
-  // Show the picked piece: straight away the first time, smoothly after that
+  // Show the current photo: straight away the first time, smoothly after that
   // (unless the visitor prefers less motion)
   useEffect(() => {
     const track = trackRef.current;
@@ -38,10 +83,11 @@ export default function ProductPhotos({ product, sizes, priority, href, enlarge 
       track.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
     }
     scrolled.current = true;
-  }, [index, pieces.length]);
+  }, [index, slides.length]);
 
-  // Swiping picks the piece it stops on. Waits for the scroll to settle, so a
-  // smooth scroll passing other photos doesn't pick them on the way.
+  // Swiping goes to the photo it stops on (picking it, if it's a piece). Waits
+  // for the scroll to settle, so a smooth scroll passing other photos doesn't
+  // pick them on the way.
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(settle.current), []);
   function onScroll() {
@@ -49,8 +95,8 @@ export default function ProductPhotos({ product, sizes, priority, href, enlarge 
     settle.current = setTimeout(() => {
       const track = trackRef.current;
       if (!track || track.clientWidth === 0) return;
-      const piece = pieces[Math.round(track.scrollLeft / track.clientWidth)];
-      if (piece && piece.name !== picked) setPicked(piece.name);
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i !== index) go(i);
     }, 120);
   }
 
@@ -101,46 +147,48 @@ export default function ProductPhotos({ product, sizes, priority, href, enlarge 
     </dialog>
   );
 
-  if (pieces.length < 2) {
+  if (slides.length < 2) {
+    // Labelled "Sold" like a sold piece in a carousel, so every sold-out photo
+    // says so. A set is sold out when its picks are.
+    const sold = getProduct ? isSoldOut(getProduct, product) : !product.options && !product.stock;
     return (
       <>
-        {linked(<ProductImage product={product} sizes={sizes} priority={priority} />, product.image, product.alt ?? product.name)}
+        {linked(
+          <ProductImage product={product} sizes={sizes} priority={priority} sold={sold} />,
+          product.image,
+          product.alt ?? product.name,
+        )}
         {lightbox}
       </>
     );
   }
 
-  const go = (i: number) => setPicked(pieces[i].name);
+  const what = piecesOnly ? "piece" : "photo";
 
   return (
     <div className="carousel" role="group" aria-roledescription="carousel" aria-label={`Photos of ${product.name}`}>
       <div className="carousel__track" ref={trackRef} onScroll={onScroll}>
-        {pieces.map(({ name, piece }, i) => (
+        {slides.map((slide, i) => (
           <div
-            key={name}
+            key={slide.key}
             className="carousel__slide product-image"
             role="group"
             aria-roledescription="slide"
-            aria-label={`${name}, ${i + 1} of ${pieces.length}`}
+            aria-label={`${slide.label}, ${i + 1} of ${slides.length}`}
           >
             {linked(
-              <PhotoOrPlaceholder
-                src={piece.image}
-                alt={piece.alt ?? piece.name}
-                sizes={sizes}
-                priority={priority && i === 0}
-              />,
-              piece.image,
-              piece.alt ?? piece.name,
+              <PhotoOrPlaceholder src={slide.src} alt={slide.alt} sizes={sizes} priority={priority && i === 0} />,
+              slide.src,
+              slide.alt,
             )}
-            {!piece.stock && <span className="carousel__sold">Sold</span>}
+            {slide.sold && <span className="carousel__sold">Sold</span>}
           </div>
         ))}
       </div>
       <button
         type="button"
         className="carousel__arrow carousel__arrow--prev"
-        aria-label="Previous piece"
+        aria-label={`Previous ${what}`}
         disabled={index === 0}
         onClick={() => go(index - 1)}
       >
@@ -149,18 +197,18 @@ export default function ProductPhotos({ product, sizes, priority, href, enlarge 
       <button
         type="button"
         className="carousel__arrow carousel__arrow--next"
-        aria-label="Next piece"
-        disabled={index === pieces.length - 1}
+        aria-label={`Next ${what}`}
+        disabled={index === slides.length - 1}
         onClick={() => go(index + 1)}
       >
         <Chevron />
       </button>
       <div className="carousel__dots">
-        {pieces.map(({ name }, i) => (
+        {slides.map((slide, i) => (
           <button
-            key={name}
+            key={slide.key}
             type="button"
-            aria-label={`Show ${name}`}
+            aria-label={`Show ${slide.label}`}
             aria-current={i === index || undefined}
             onClick={() => go(i)}
           />

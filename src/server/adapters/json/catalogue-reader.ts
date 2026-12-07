@@ -1,27 +1,8 @@
-import type { Collection, Product, ProductOptions } from "../../domain/catalogue";
+import type { CatalogueFiles, Product, ProductFileEntry } from "../../domain/catalogue";
 import type { CatalogueReader } from "../../ports/catalogue";
 
-// What a file in src/data/products holds: one collection's products, in the order
-// they're shown. A product has its own stock, or options (a set that uses up the
-// stock of the products picked for it), or variants: one-of-a-kind pieces with a
-// photo, stock and price each, which the customer picks from. A product whose
-// variants all have a price needs none of its own.
-export type ProductFileEntry = {
-  slug: string;
-  name: string;
-  price?: number; // in pence. The variants' price when they don't have their own
-  description: string;
-  size?: string; // e.g. "6 × 7 cm"
-  image?: string;
-  stock?: number;
-  options?: ProductOptions;
-  variants?: { slug: string; label: string; price?: number; size?: string; image?: string; stock: number }[];
-};
-
-export type CatalogueFiles = {
-  collections: Collection[];
-  products: Record<string, ProductFileEntry[]>; // Collection slug -> its file
-};
+// The catalogue's stored shape (see ProductFileEntry), shared with the database store
+export type { CatalogueFiles, ProductFileEntry } from "../../domain/catalogue";
 
 const PIECE_LABEL = "Piece";
 
@@ -40,6 +21,17 @@ export function checkCatalogue({ collections, products }: CatalogueFiles) {
     if (!collections.some((c) => c.slug === collection)) problems.push(`${collection}: no such collection`);
   }
   for (const p of entries) {
+    // Every photo describes itself, so screen reader users know what a piece looks like
+    if (p.image && !p.alt && !p.variants?.some((v) => v.image === p.image && v.alt)) {
+      problems.push(`${p.slug}: the photo needs alt text`);
+    }
+    for (const v of p.variants ?? []) {
+      if (v.image && !v.alt) problems.push(`${v.slug}: the photo needs alt text`);
+    }
+    for (const [i, photo] of (p.photos ?? []).entries()) {
+      if (!photo.image) problems.push(`${p.slug}: extra photo ${i + 1} has no photo`);
+      else if (!photo.alt?.trim()) problems.push(`${p.slug}: extra photo ${i + 1} needs alt text`);
+    }
     const variantsPriced = !!p.variants?.length && p.variants.every((v) => v.price !== undefined);
     if (!(variantsPriced && p.price === undefined) && !isPrice(p.price)) {
       problems.push(`${p.slug}: price must be whole pence above 0`);
@@ -70,24 +62,40 @@ export function checkCatalogue({ collections, products }: CatalogueFiles) {
 // picked through a single option; a lone variant is just the product's stock.
 // The product's price is the cheapest piece's, for sorting and until one is picked.
 function toProducts(entry: ProductFileEntry, collection: string): Product[] {
-  const { slug, name, description, size, options } = entry;
+  const { slug, name, description, size, options, photos } = entry;
   const variants = (entry.variants ?? []).map((v) => ({ ...v, price: (v.price ?? entry.price)! }));
   const price = variants.length > 0 ? Math.min(...variants.map((v) => v.price)) : entry.price!;
   const product = { slug, collection, name, price, description, size };
+  // Extra photos belong to the product, not to its pieces
+  const extra = photos && photos.length > 0 ? { photos } : {};
 
-  if (options) return [{ ...product, image: entry.image, options }];
+  if (options) return [{ ...product, ...extra, image: entry.image, alt: entry.alt, options }];
+
+  // The photo's alt text: the entry's own, or the piece's whose photo it is
+  const altFor = (image?: string) => entry.alt ?? variants.find((v) => v.image === image)?.alt;
 
   if (variants.length <= 1) {
     const [only] = variants;
+    const image = only?.image ?? entry.image;
     return [
-      { ...product, size: only?.size ?? size, image: only?.image ?? entry.image, stock: only?.stock ?? entry.stock },
+      {
+        ...product,
+        ...extra,
+        size: only?.size ?? size,
+        image,
+        alt: only?.alt ?? altFor(image),
+        stock: only?.stock ?? entry.stock,
+      },
     ];
   }
 
+  const image = entry.image ?? variants[0].image;
   return [
     {
       ...product,
-      image: entry.image ?? variants[0].image,
+      ...extra,
+      image,
+      alt: altFor(image),
       options: { label: PIECE_LABEL, count: 1, values: Object.fromEntries(variants.map((v) => [v.label, v.slug])) },
     },
     ...variants.map((v) => ({
@@ -97,6 +105,7 @@ function toProducts(entry: ProductFileEntry, collection: string): Product[] {
       price: v.price,
       size: v.size ?? size,
       image: v.image,
+      alt: v.alt,
       stock: v.stock,
       hidden: true,
     })),

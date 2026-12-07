@@ -5,7 +5,7 @@ import { HONEYPOT } from "@/app/contact/limits";
 import { hasWaitlist } from "@/lib/products";
 import { joinWaitlist } from "@/server/application/join-waitlist";
 import { createRateLimit } from "@/server/application/rate-limit";
-import { catalogueReader, getWaitlistStore } from "@/server/composition";
+import { catalogueReader, getMailer, getWaitlistStore, shopDetails, unsubscribeLinks } from "@/server/composition";
 import { MIN_FILL_MS, STARTED_FIELD } from "./waitlist-limits";
 
 export type WaitlistState = { ok: boolean; message: string } | null;
@@ -48,10 +48,13 @@ export async function joinWaitlistAction(_prev: WaitlistState, formData: FormDat
       },
       {
         store: getWaitlistStore(),
-        hasWaitlist: async (slug) => {
+        findWaitlist: async (slug) => {
           const collection = await catalogueReader.getCollection(slug);
-          return !!collection && hasWaitlist(collection);
+          return collection && hasWaitlist(collection) ? collection : null;
         },
+        mailer: getMailer() ?? undefined,
+        shop: shopDetails,
+        unsubscribeLinks,
       },
     );
     return result.ok ? JOINED : result;

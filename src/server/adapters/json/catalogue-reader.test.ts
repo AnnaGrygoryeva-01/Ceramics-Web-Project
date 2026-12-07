@@ -3,7 +3,15 @@ import { describe, expect, test } from "vitest";
 import { catalogueFiles } from "@/data/catalogue";
 import { checkCatalogue, createJsonCatalogueReader, type CatalogueFiles, type ProductFileEntry } from "./catalogue-reader";
 
-const plain: ProductFileEntry = { slug: "jug", name: "Jug", price: 3000, description: "", image: "/jug.jpg", stock: 2 };
+const plain: ProductFileEntry = {
+  slug: "jug",
+  name: "Jug",
+  price: 3000,
+  description: "",
+  image: "/jug.jpg",
+  alt: "A blue jug",
+  stock: 2,
+};
 const set: ProductFileEntry = {
   slug: "pair",
   name: "Pair",
@@ -17,8 +25,8 @@ const pieces: ProductFileEntry = {
   price: 1800,
   description: "",
   variants: [
-    { slug: "star-01", label: "No. 1", image: "/star-01.jpg", stock: 1 },
-    { slug: "star-02", label: "No. 2", image: "/star-02.jpg", stock: 0 },
+    { slug: "star-01", label: "No. 1", image: "/star-01.jpg", alt: "A red star", stock: 1 },
+    { slug: "star-02", label: "No. 2", image: "/star-02.jpg", alt: "A blue star", stock: 0 },
   ],
 };
 const lone: ProductFileEntry = {
@@ -26,7 +34,7 @@ const lone: ProductFileEntry = {
   name: "Tree",
   price: 1800,
   description: "",
-  variants: [{ slug: "tree-01", label: "No. 1", image: "/tree-01.jpg", stock: 1 }],
+  variants: [{ slug: "tree-01", label: "No. 1", image: "/tree-01.jpg", alt: "A green tree", stock: 1 }],
 };
 
 const files: CatalogueFiles = {
@@ -57,6 +65,7 @@ describe("createJsonCatalogueReader", () => {
       price: 1800,
       description: "",
       image: "/star-01.jpg",
+      alt: "A red star", // The photo's own piece
       options: { label: "Piece", count: 1, values: { "No. 1": "star-01", "No. 2": "star-02" } },
     });
     expect(await reader.getProduct("star-02")).toEqual({
@@ -66,6 +75,7 @@ describe("createJsonCatalogueReader", () => {
       price: 1800,
       description: "",
       image: "/star-02.jpg",
+      alt: "A blue star",
       stock: 0,
       hidden: true,
     });
@@ -98,8 +108,21 @@ describe("createJsonCatalogueReader", () => {
     expect(await sized.getProduct("tree")).toMatchObject({ size: "5 × 7 cm" });
   });
 
+  test("extra photos belong to the product, whatever its kind, and never to its pieces", async () => {
+    const photos = [{ image: "/more.jpg", alt: "More" }];
+    const withPhotos = createJsonCatalogueReader({
+      ...files,
+      products: { xmas: [{ ...pieces, photos }, { ...lone, photos }], kitchen: [{ ...plain, photos }, { ...set, photos }] },
+    });
+    for (const slug of ["star", "tree", "jug", "pair"]) {
+      expect(await withPhotos.getProduct(slug)).toMatchObject({ photos });
+    }
+    expect(await withPhotos.getProduct("star-01")).not.toHaveProperty("photos");
+    expect(await reader.getProduct("jug")).not.toHaveProperty("photos"); // None given
+  });
+
   test("a single variant is just the product's own stock and photo", async () => {
-    expect(await reader.getProduct("tree")).toMatchObject({ stock: 1, image: "/tree-01.jpg" });
+    expect(await reader.getProduct("tree")).toMatchObject({ stock: 1, image: "/tree-01.jpg", alt: "A green tree" });
     expect(await reader.getProduct("tree")).not.toHaveProperty("options");
     expect(await reader.getProduct("tree-01")).toBeNull();
   });
@@ -142,6 +165,9 @@ describe("checkCatalogue", () => {
             { ...lone, slug: "star", variants: [{ slug: "x", label: "A, b", stock: -1 }] },
             { ...lone, slug: "angel", price: undefined, variants: [{ slug: "y", label: "A", price: 0, stock: 1 }] },
             { ...lone, slug: "bell", price: undefined },
+            { ...plain, slug: "cup", alt: undefined },
+            { ...plain, slug: "bowl", photos: [{ image: "/b.jpg", alt: " " }, { image: "", alt: "x" }] },
+            { ...lone, slug: "bauble", variants: [{ slug: "bauble-01", label: "No. 1", image: "/b.jpg", stock: 1 }] },
           ],
           garden: [],
         },
@@ -158,6 +184,10 @@ describe("checkCatalogue", () => {
       "x: label can't contain | or , (cart keys use them)",
       "y: price must be whole pence above 0",
       "bell: price must be whole pence above 0",
+      "cup: the photo needs alt text",
+      "bowl: extra photo 1 needs alt text",
+      "bowl: extra photo 2 has no photo",
+      "bauble-01: the photo needs alt text",
     ]);
   });
 });

@@ -9,14 +9,28 @@ import ProductPrice from "@/components/ProductPrice";
 import ProductSize from "@/components/ProductSize";
 import SnowBackground from "@/components/SnowBackground";
 import { hasSnow } from "@/lib/products";
+import { sharedOpenGraph } from "@/lib/site";
 import { getCatalogue } from "@/server/catalogue";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/shop/[collection]/[product]">): Promise<Metadata> {
-  const { product } = await params;
+  const { collection: collectionSlug, product: productSlug } = await params;
   const catalogue = await getCatalogue();
-  return { title: (await catalogue.getProduct(product))?.name ?? "Not found" };
+  const [product, collection] = await Promise.all([
+    catalogue.getProduct(productSlug),
+    catalogue.getCollection(collectionSlug),
+  ]);
+  // The same checks as the page, so a product that isn't shown doesn't leak its name
+  if (!product || product.hidden || !collection || collection.comingSoon || product.collection !== collection.slug) {
+    return { title: "Not found" };
+  }
+  // The share picture comes from opengraph-image.tsx beside this page
+  return {
+    title: product.name,
+    description: product.description,
+    openGraph: { ...sharedOpenGraph, title: product.name, description: product.description },
+  };
 }
 
 // Reading the URL (params) and the catalogue has to happen inside <Suspense> so
@@ -51,7 +65,7 @@ async function Product({ params }: Pick<PageProps<"/shop/[collection]/[product]"
       <div className="product">
         <PieceChoiceProvider>
           <div className="product__photos">
-            <ProductPhotos product={product} sizes="(max-width: 700px) 100vw, 420px" priority enlarge />
+            <ProductPhotos product={product} sizes="(max-width: 700px) 100vw, 420px" priority enlarge morePhotos />
           </div>
           <div className="product__details">
             <h1>{product.name}</h1>

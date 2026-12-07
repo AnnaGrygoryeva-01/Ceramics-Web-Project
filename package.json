@@ -12,6 +12,8 @@
     "publish": "./build-push.sh",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
+    "db:import": "tsx --env-file=.env scripts/import-catalogue.ts",
+    "admin:password": "tsx scripts/admin-password.ts",
     "stock": "tsx --env-file=.env scripts/stock.ts"
   },
   "dependencies": {
@@ -22,6 +24,7 @@
     "next": "16.5.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "sharp": "^0.35.6",
     "stripe": "^23.1.0"
   },
   "devDependencies": {

@@ -7,7 +7,7 @@ import SortedProductList from "./SortedProductList";
 vi.mock("@/lib/catalogue-store", async () => (await import("@/test/fixtures")).mockCatalogueStore());
 
 const list = ["vase", "small-brush", "bowl", "large-brush"].map(fixture);
-const names = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+const names = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
 
 async function pick(user: ReturnType<typeof userEvent.setup>, label: string, value: string) {
   const dropdown = screen.getByText(label).parentElement!;

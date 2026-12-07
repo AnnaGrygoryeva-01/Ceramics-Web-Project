@@ -8,14 +8,22 @@ import SnowBackground from "@/components/SnowBackground";
 import SortedProductList from "@/components/SortedProductList";
 import WaitlistForm from "@/components/WaitlistForm";
 import { hasSnow, hasWaitlist } from "@/lib/products";
+import { sharedOpenGraph } from "@/lib/site";
 import { getCatalogue } from "@/server/catalogue";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/shop/[collection]">): Promise<Metadata> {
-  const { collection } = await params;
+  const { collection: slug } = await params;
   const catalogue = await getCatalogue();
-  return { title: (await catalogue.getCollection(collection))?.name ?? "Not found" };
+  const collection = await catalogue.getCollection(slug);
+  if (!collection) return { title: "Not found" };
+  // The share picture comes from opengraph-image.tsx beside this page
+  return {
+    title: collection.name,
+    description: collection.description,
+    openGraph: { ...sharedOpenGraph, title: collection.name, description: collection.description },
+  };
 }
 
 // Reading the URL (params) and the catalogue has to happen inside <Suspense> so

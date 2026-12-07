@@ -21,6 +21,7 @@ An online shop for my hand-painted ceramics and traditional Petrykivka brushes, 
 - **Stock that can't sell twice**: a piece is held while someone is paying, and released if they don't
 - **Waitlists** for upcoming collections, with a confirmation email, an optional, unticked-by-default box for promotional emails, and a signed unsubscribe link that also works with Gmail's one-click Unsubscribe button
 - **Contact form** that emails me through Resend
+- **Link previews**: every product and collection has its own generated share image (photo, name and price on the site's colours), so links shared on WhatsApp, Instagram or iMessage show a proper preview
 - **Light and dark themes**, a snowy background on the Christmas pages, and a layout that works from phones to wide screens
 - **Privacy page** written to match what the code actually collects
 

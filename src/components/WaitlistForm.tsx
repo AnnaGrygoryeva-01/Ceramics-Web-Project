@@ -43,7 +43,7 @@ export default function WaitlistForm({ collection, heading }: Props) {
       ) : (
         <form action={send} className="waitlist__form">
           <p className="waitlist__intro">
-            Join the waitlist and I&rsquo;ll email you when new pieces are ready.
+            Join the waitlist and we&rsquo;ll email you when new pieces are ready.
           </p>
           <input type="hidden" name="collection" value={collection} />
           <div className="waitlist__row">
@@ -67,7 +67,7 @@ export default function WaitlistForm({ collection, heading }: Props) {
             Also send me news and offers by email. You can unsubscribe at any time.
           </label>
           <p className="waitlist__privacy">
-            How I use your email is explained on the <Link href="/privacy">privacy page</Link>.
+            How we use your email is explained on the <Link href="/privacy">privacy page</Link>.
           </p>
           {/* Honeypot: off-screen and skipped by the keyboard and screen readers, so
               only bots fill it in (see waitlist-actions.ts) */}

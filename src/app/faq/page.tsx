@@ -10,11 +10,11 @@ export const metadata: Metadata = { title: "FAQ" };
 const faqs: { q: string; a: string | string[] }[] = [
   {
     q: "Are your pieces food safe?",
-    a: "Yes. All functional pieces are glazed with lead-free and food-safe glazes. Over time, some pieces may develop craquelure, a web of very fine crackle lines in the glaze. This is a natural part of how handmade ceramics age and gives each piece its own character. To keep your piece looking its best, I recommend washing it by hand and avoiding sudden changes in temperature.",
+    a: "Yes. All functional pieces are glazed with lead-free and food-safe glazes. Over time, some pieces may develop craquelure, a web of very fine crackle lines in the glaze. This is a natural part of how handmade ceramics age and gives each piece its own character. To keep your piece looking its best, we recommend washing it by hand and avoiding sudden changes in temperature.",
   },
   {
     q: "Are they dishwasher and microwave safe?",
-    a: "Mugs, bowls and plates are dishwasher and microwave safe. Hand washing will keep them looking their best for longer.",
+    a: "Mugs, bowls and plates can go in the dishwasher and microwave, but we recommend washing them by hand and avoiding sudden changes in temperature, such as going straight from the fridge into the microwave. This will keep them looking their best for longer.",
   },
   {
     q: "Will my piece look exactly like the photo?",
@@ -24,7 +24,7 @@ const faqs: { q: string; a: string | string[] }[] = [
     q: "How much is delivery?",
     a: [
       `UK delivery is ${formatPrice(STANDARD_SHIPPING)}, and free on orders of ${formatPrice(FREE_SHIPPING_FROM)} or more.`,
-      "I deliver anywhere in the UK, but not to Jersey, Guernsey or the Isle of Man at the moment.",
+      "We deliver anywhere in the UK, but not to Jersey, Guernsey or the Isle of Man at the moment.",
     ],
   },
   {
@@ -37,12 +37,12 @@ const faqs: { q: string; a: string | string[] }[] = [
   },
   {
     q: "What if my order arrives broken?",
-    a: "I’m so sorry if that happens! Please email me a photo of the damaged piece and its packaging as soon as you can, ideally within 7 days, and keep the packaging until we’ve sorted it out. I’ll send a replacement or a full refund, whichever you prefer.",
+    a: "We’re so sorry if that happens! Please email us a photo of the damaged piece and its packaging as soon as you can, ideally within 7 days, and keep the packaging until we’ve sorted it out. We’ll send a replacement or a full refund, whichever you prefer.",
   },
   {
     q: "Can I return my order?",
     a: [
-      `Yes. If you change your mind, you can cancel your order within 14 days of receiving it. Just email me at ${CONTACT_EMAIL} or use the contact page to let me know, and then send the piece back within 14 days.`,
+      `Yes. If you change your mind, you can cancel your order within 14 days of receiving it. Just email us at ${CONTACT_EMAIL} or use the contact page to let us know, and then send the piece back within 14 days.`,
       "Custom orders made to your request can’t be returned unless they arrive damaged or faulty.",
     ],
   },
@@ -55,7 +55,7 @@ const faqs: { q: string; a: string | string[] }[] = [
   },
   {
     q: "When will I get my refund?",
-    a: "Within 14 days of receiving your return, back to your original payment method. If you return your whole order, I’ll also refund the original delivery cost.",
+    a: "Within 14 days of receiving your return, back to your original payment method. If you return your whole order, we’ll also refund the original delivery cost.",
   },
   {
     q: "Do you take custom orders?",

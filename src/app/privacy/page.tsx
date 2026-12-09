@@ -15,18 +15,18 @@ export default function PrivacyPage() {
       <p>Last updated: 7 December 2026</p>
 
       <p>
-        This shop is run by me, Anna Grygoryeva, a ceramicist based in the UK. This page explains what personal
-        information I collect when you use this website, why, who I share it with, and your rights. If you have any
-        questions, email me at {mail} or use the <Link href="/contact">contact page</Link>.
+        This shop is run by Anna Grygoryeva, a ceramicist based in the UK (&ldquo;we&rdquo; on this page). This page
+        explains what personal information we collect when you use this website, why, who we share it with, and your
+        rights. If you have any questions, email us at {mail} or use the <Link href="/contact">contact page</Link>.
       </p>
 
-      <h2>What I collect</h2>
+      <h2>What we collect</h2>
       <p>
         <strong>When you buy something:</strong> your name, email address and delivery address, what you ordered and
         what you paid. You enter these in the secure payment form at checkout.
       </p>
       <p>
-        <strong>When you pay:</strong> your card or other payment details go straight to Stripe, my payment provider. I
+        <strong>When you pay:</strong> your card or other payment details go straight to Stripe, our payment provider. We
         never see or store your full card number.
       </p>
       <p>
@@ -37,34 +37,34 @@ export default function PrivacyPage() {
         whether you ticked the box to also get news and offers.
       </p>
       <p>
-        I don&rsquo;t ask for more than I need, I don&rsquo;t create accounts, and I don&rsquo;t use analytics or
+        We don&rsquo;t ask for more than we need, we don&rsquo;t create accounts, and we don&rsquo;t use analytics or
         advertising trackers.
       </p>
 
-      <h2>Why I use it</h2>
+      <h2>Why we use it</h2>
       <p>
         To take payment for your order, pack it, post it to you, send you updates about it (such as a tracking link),
-        and deal with any problem, return or refund. This is needed to carry out our contract when you buy from me.
+        and deal with any problem, return or refund. This is needed to carry out our contract when you buy from us.
       </p>
       <p>
-        To reply to your messages. This is in my legitimate interest in answering the people who contact me.
+        To reply to your messages. This is in our legitimate interest in answering the people who contact us.
       </p>
       <p>
         To keep records of sales, which the law requires for tax and accounting.
       </p>
       <p>
-        To email you when new pieces in a collection you&rsquo;re waiting for are ready, because you asked me to by
+        To email you when new pieces in a collection you&rsquo;re waiting for are ready, because you asked us to by
         joining its waitlist.
       </p>
       <p>
         To send you news and offers, only if you ticked the box for them. This is based on your consent, which you can
-        withdraw at any time with the unsubscribe link in my waitlist and news emails, or by contacting me, and
-        I&rsquo;ll stop.
+        withdraw at any time with the unsubscribe link in our waitlist and news emails, or by contacting us, and
+        we&rsquo;ll stop.
       </p>
-      <p>I never sell your information.</p>
+      <p>We never sell your information.</p>
 
-      <h2>Who I share it with</h2>
-      <p>Only the companies that help me run the shop, and only what they need:</p>
+      <h2>Who we share it with</h2>
+      <p>Only the companies that help us run the shop, and only what they need:</p>
       <ul>
         <li>
           <strong>Stripe</strong> processes payments and sends your receipt. It also uses your details to prevent
@@ -84,20 +84,20 @@ export default function PrivacyPage() {
         data protection law, such as the UK International Data Transfer Agreement.
       </p>
 
-      <h2>How long I keep it</h2>
+      <h2>How long we keep it</h2>
       <p>
         Order records are kept for 6 years after the end of the tax year of the sale, as HMRC requires. Messages are
-        deleted once they&rsquo;ve been dealt with, and no later than 12 months after my last reply, unless they
+        deleted once they&rsquo;ve been dealt with, and no later than 12 months after our last reply, unless they
         relate to an order. Waitlist emails are kept until the pieces you&rsquo;re waiting for are ready and
-        I&rsquo;ve let you know, or until you unsubscribe or ask me to remove you. If you agreed to news and
+        we&rsquo;ve let you know, or until you unsubscribe or ask us to remove you. If you agreed to news and
         offers, your email is kept for those until you unsubscribe. Unsubscribing deletes your email address from
-        all my lists straight away.
+        all our lists straight away.
       </p>
 
       <h2>Cookies and your browser</h2>
       <p>
         The site remembers what&rsquo;s in your cart and whether you chose the light or dark theme. These are kept in
-        your own browser, never sent to me, and you can clear them at any time in your browser&rsquo;s settings.
+        your own browser, never sent to us, and you can clear them at any time in your browser&rsquo;s settings.
       </p>
       <p>
         The payment form at checkout comes from Stripe, which sets cookies to keep payments secure and prevent fraud.
@@ -105,19 +105,19 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Your rights</h2>
-      <p>You can ask me to:</p>
+      <p>You can ask us to:</p>
       <ul>
-        <li>give you a copy of the personal information I hold about you</li>
+        <li>give you a copy of the personal information we hold about you</li>
         <li>correct anything that&rsquo;s wrong</li>
-        <li>delete your information, unless I have to keep it, for example for tax records</li>
+        <li>delete your information, unless we have to keep it, for example for tax records</li>
         <li>stop or limit using your information</li>
       </ul>
       <p>
-        Just email me at {mail} or use the <Link href="/contact">contact page</Link>.
+        Just email us at {mail} or use the <Link href="/contact">contact page</Link>.
       </p>
       <p>
-        If you&rsquo;re unhappy with how I&rsquo;ve handled your information, you can complain to the Information
-        Commissioner&rsquo;s Office (ICO) at ico.org.uk or on 0303 123 1113. I&rsquo;d appreciate the chance to put
+        If you&rsquo;re unhappy with how we&rsquo;ve handled your information, you can complain to the Information
+        Commissioner&rsquo;s Office (ICO) at ico.org.uk or on 0303 123 1113. We&rsquo;d appreciate the chance to put
         things right first.
       </p>
     </div>

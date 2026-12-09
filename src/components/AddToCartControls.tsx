@@ -42,7 +42,8 @@ export default function AddToCartControls(props: Props) {
       disabled={soldOut || !available}
       onClick={onAdd}
     >
-      {soldOut ? "Sold out" : available || loading ? "Add to cart" : unavailable}
+      {/* Until the stock loads, say so rather than offer something that may be sold out */}
+      {soldOut ? "Sold out" : loading ? "Loading…" : available ? "Add to cart" : unavailable}
       {/* Other picks of a set already in the cart */}
       {withCount && ` (${inCart} in your cart)`}
     </button>

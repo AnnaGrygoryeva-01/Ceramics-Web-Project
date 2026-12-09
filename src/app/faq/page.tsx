@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { formatPrice } from "@/lib/products";
 import { FREE_SHIPPING_FROM, STANDARD_SHIPPING } from "@/lib/shipping";
+import FaqHashOpener from "./FaqHashOpener";
 
 export const metadata: Metadata = { title: "FAQ" };
 
 // An answer is one paragraph, or several. Delivery prices come from
 // src/data/shipping.json, so they match checkout.
-const faqs: { q: string; a: string | string[] }[] = [
+const faqs: { q: string; a: string | string[]; id?: string }[] = [
   {
     q: "Are your pieces food safe?",
     a: "Yes. All functional pieces are glazed with lead-free and food-safe glazes. Over time, some pieces may develop craquelure, a web of very fine crackle lines in the glaze. This is a natural part of how handmade ceramics age and gives each piece its own character. To keep your piece looking its best, we recommend washing it by hand and avoiding sudden changes in temperature.",
@@ -22,6 +23,7 @@ const faqs: { q: string; a: string | string[] }[] = [
   },
   {
     q: "How much is delivery?",
+    id: "delivery", // Linked from the footer
     a: [
       `UK delivery is ${formatPrice(STANDARD_SHIPPING)}, and free on orders of ${formatPrice(FREE_SHIPPING_FROM)} or more.`,
       "We deliver anywhere in the UK, but not to Jersey, Guernsey or the Isle of Man at the moment.",
@@ -41,6 +43,7 @@ const faqs: { q: string; a: string | string[] }[] = [
   },
   {
     q: "Can I return my order?",
+    id: "returns", // Linked from the footer
     a: [
       `Yes. If you change your mind, you can cancel your order within 14 days of receiving it. Just email us at ${CONTACT_EMAIL} or use the contact page to let us know, and then send the piece back within 14 days.`,
       "Custom orders made to your request can’t be returned unless they arrive damaged or faulty.",
@@ -68,8 +71,8 @@ export default function FaqPage() {
     <>
       <h1>Frequently Asked Questions</h1>
       <div className="faq">
-        {faqs.map(({ q, a }) => (
-          <details key={q}>
+        {faqs.map(({ q, a, id }) => (
+          <details key={q} id={id}>
             <summary>{q}</summary>
             <div className="faq__answer">
               {(Array.isArray(a) ? a : [a]).map((paragraph) => (
@@ -79,6 +82,7 @@ export default function FaqPage() {
           </details>
         ))}
       </div>
+      <FaqHashOpener />
     </>
   );
 }

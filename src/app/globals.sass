@@ -115,6 +115,30 @@ footer
   text-align: center
   font-size: 0.875rem
 
+// A row of useful links (wrapping on phones) above the copyright line, with a
+// thin line on top like the FAQ's dividers
+// The line is on the nav, so it lines up with the page's text on phones
+.site-footer > nav
+  padding-top: 20px
+  border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent)
+
+.site-footer__links
+  display: flex
+  flex-wrap: wrap
+  justify-content: center
+  gap: 8px 28px
+  margin: 0
+  padding: 0
+  list-style: none
+  font-size: 1rem
+
+  a:hover
+    color: var(--nav-current)
+
+.site-footer__copyright
+  margin: 14px 0 0
+  opacity: 0.75
+
 // Header: logo on the left, nav centred. The side columns are equal so the nav
 // stays in the middle of the page; the cart is positioned separately.
 .site-header
@@ -2244,6 +2268,8 @@ main:has(> .admin)
 
   details
     border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent)
+    // A little room above a question opened from a link (e.g. /faq#delivery)
+    scroll-margin-top: 16px
 
   summary
     display: flex
@@ -2276,6 +2302,10 @@ main:has(> .admin)
     &:focus-visible
       outline: 2px solid var(--nav-current)
       outline-offset: 2px
+
+  // An open question stays in the clay colour, chevron included
+  details[open] > summary
+    color: var(--nav-current)
 
   details[open] > summary::after
     margin-top: 4px

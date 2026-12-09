@@ -4,20 +4,28 @@ import { useState } from "react";
 import { isSoldOut } from "@/lib/cart-stock";
 import { useProductLookup } from "@/lib/catalogue-store";
 import type { Collection, Product } from "@/lib/products";
+import CollectionTeaserCard from "./CollectionTeaserCard";
 import ProductCard from "./ProductCard";
 import Dropdown from "./Dropdown";
 
+// A whole collection shown as one card that links to its own page (see
+// CollectionTeaserCard), in the list alongside single products
+export type CollectionTeaser = { teaser: Collection; products: Product[] };
+type Item = Product | CollectionTeaser;
+
+const isTeaser = (item: Item): item is CollectionTeaser => "teaser" in item;
+const collectionOf = (item: Item) => (isTeaser(item) ? item.teaser.slug : item.collection);
+// A collection card is priced from its cheapest product
+const priceOf = (item: Item) => (isTeaser(item) ? Math.min(...item.products.map((p) => p.price)) : item.price);
+
 type SoldOut = (product: Product) => boolean;
 
+// Whatever the order, what's for sale comes first and sold out pieces go to the
+// end. Ties keep the featured order (the sort is stable).
 const sortOptions = {
-  default: { label: "Featured", compare: null },
-  // Sold out last, otherwise in the featured order (the sort keeps ties in place)
-  availability: {
-    label: "Availability",
-    compare: (a: Product, b: Product, soldOut: SoldOut) => Number(soldOut(a)) - Number(soldOut(b)),
-  },
-  "price-asc": { label: "Price: low to high", compare: (a: Product, b: Product) => a.price - b.price },
-  "price-desc": { label: "Price: high to low", compare: (a: Product, b: Product) => b.price - a.price },
+  default: { label: "Featured", compare: () => 0 },
+  "price-asc": { label: "Price: low to high", compare: (a: Item, b: Item) => priceOf(a) - priceOf(b) },
+  "price-desc": { label: "Price: high to low", compare: (a: Item, b: Item) => priceOf(b) - priceOf(a) },
 } as const;
 
 type SortKey = keyof typeof sortOptions;
@@ -30,7 +38,7 @@ export default function SortedProductList({
   products,
   collections,
 }: {
-  products: Product[];
+  products: Item[];
   collections?: Collection[];
 }) {
   const [sort, setSort] = useState<SortKey>("default");
@@ -39,9 +47,11 @@ export default function SortedProductList({
   // the products load, only a product's own stock is known.
   const getProduct = useProductLookup();
   const soldOut: SoldOut = (p) => (getProduct ? isSoldOut(getProduct, p) : !p.options && !p.stock);
+  // A collection card is sold out when everything in it is
+  const itemSoldOut = (item: Item) => (isTeaser(item) ? item.products.every(soldOut) : soldOut(item));
   const { compare } = sortOptions[sort];
-  const filtered = collection === ALL ? products : products.filter((p) => p.collection === collection);
-  const sorted = compare ? filtered.toSorted((a, b) => compare(a, b, soldOut)) : filtered;
+  const filtered = collection === ALL ? products : products.filter((item) => collectionOf(item) === collection);
+  const sorted = filtered.toSorted((a, b) => Number(itemSoldOut(a)) - Number(itemSoldOut(b)) || compare(a, b));
 
   return (
     <>
@@ -67,9 +77,13 @@ export default function SortedProductList({
         />
       </div>
       <div className="product-grid">
-        {sorted.map((product) => (
-          <ProductCard key={product.slug} product={product} />
-        ))}
+        {sorted.map((item) =>
+          isTeaser(item) ? (
+            <CollectionTeaserCard key={item.teaser.slug} collection={item.teaser} products={item.products} />
+          ) : (
+            <ProductCard key={item.slug} product={item} />
+          ),
+        )}
       </div>
     </>
   );

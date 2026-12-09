@@ -67,14 +67,18 @@ export default function FaqPage() {
   return (
     <>
       <h1>Frequently Asked Questions</h1>
-      {faqs.map(({ q, a }) => (
-        <details key={q}>
-          <summary>{q}</summary>
-          {(Array.isArray(a) ? a : [a]).map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </details>
-      ))}
+      <div className="faq">
+        {faqs.map(({ q, a }) => (
+          <details key={q}>
+            <summary>{q}</summary>
+            <div className="faq__answer">
+              {(Array.isArray(a) ? a : [a]).map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
     </>
   );
 }

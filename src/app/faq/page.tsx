@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "FAQ" };
 const faqs: { q: string; a: string | string[] }[] = [
   {
     q: "Are your pieces food safe?",
-    a: "Yes. All functional pieces are glazed with lead-free, food-safe glazes and fired to stoneware temperatures.",
+    a: "Yes. All functional pieces are glazed with lead-free and food-safe glazes. Over time, some pieces may develop craquelure, a web of very fine crackle lines in the glaze. This is a natural part of how handmade ceramics age and gives each piece its own character. To keep your piece looking its best, I recommend washing it by hand and avoiding sudden changes in temperature.",
   },
   {
     q: "Are they dishwasher and microwave safe?",

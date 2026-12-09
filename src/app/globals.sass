@@ -2235,3 +2235,62 @@ main:has(> .admin)
 
   .about__photo
     display: none
+
+// FAQ: one question per row between thin lines, with a chevron on the right
+// that flips when the answer is open. The whole row is the tap target.
+.faq
+  margin-top: 24px
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent)
+
+  details
+    border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent)
+
+  summary
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 16px
+    padding: 16px 4px
+    font-size: 1.125rem
+    cursor: pointer
+    list-style: none
+
+    // Safari's own arrow
+    &::-webkit-details-marker
+      display: none
+
+    &::after
+      content: ""
+      flex: none
+      width: 8px
+      height: 8px
+      margin-top: -4px
+      border-right: 1.5px solid currentColor
+      border-bottom: 1.5px solid currentColor
+      transform: rotate(45deg)
+      transition: transform 0.2s ease
+
+    &:hover
+      color: var(--nav-current)
+
+    &:focus-visible
+      outline: 2px solid var(--nav-current)
+      outline-offset: 2px
+
+  details[open] > summary::after
+    margin-top: 4px
+    transform: rotate(-135deg)
+
+.faq__answer
+  max-width: 65ch
+  padding: 0 4px 16px
+
+  p
+    margin: 0
+
+  p + p
+    margin-top: 12px
+
+@media (prefers-reduced-motion: reduce)
+  .faq summary::after
+    transition: none

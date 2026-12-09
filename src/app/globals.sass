@@ -2340,3 +2340,30 @@ main:has(> .admin)
 @media (prefers-reduced-motion: reduce)
   .faq summary::after
     transition: none
+
+// Shop page: the tagline heading, sized to stay on one line down to tablet
+// width (it shrinks with the screen), then two even lines on phones. Light and
+// italic, like a tagline.
+.shop-heading
+  font-size: clamp(1.125rem, 2.9vw, 1.6rem)
+  font-weight: normal
+  font-style: italic
+  text-wrap: balance
+
+// Collection page when everything has sold: one note above the cards, with the
+// waitlist form inside it (see the collection page)
+.sold-out-note
+  max-width: 560px
+  margin: 8px auto 40px
+  padding: 24px 28px
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent)
+  background: color-mix(in srgb, var(--surface) 35%, transparent)
+  text-align: center
+
+  .waitlist
+    margin-top: 0
+
+.sold-out-note__message
+  margin: 0 0 6px
+  font-size: 1.25rem
+  font-style: italic

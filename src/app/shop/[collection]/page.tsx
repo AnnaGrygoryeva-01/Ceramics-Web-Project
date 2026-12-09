@@ -7,6 +7,7 @@ import BrushShop from "@/components/BrushShop";
 import SnowBackground from "@/components/SnowBackground";
 import SortedProductList from "@/components/SortedProductList";
 import WaitlistForm from "@/components/WaitlistForm";
+import { isSoldOut } from "@/lib/cart-stock";
 import { hasSnow, hasWaitlist } from "@/lib/products";
 import { sharedOpenGraph } from "@/lib/site";
 import { getCatalogue } from "@/server/catalogue";
@@ -72,6 +73,14 @@ async function Collection({ params }: Pick<PageProps<"/shop/[collection]">, "par
     );
   }
 
+  // Everything sold out (pieces and sets count by what they're made of): say so
+  // once at the top, with the waitlist right there, rather than only through a
+  // card per piece. The sold pieces still show below.
+  const withPieces = await catalogue.listProducts({ collection: collection.slug, includeHidden: true });
+  const bySlug = new Map(withPieces.map((p) => [p.slug, p]));
+  const allSold = products.length > 0 && products.every((p) => isSoldOut((s) => bySlug.get(s), p));
+  const waitlist = hasWaitlist(collection);
+
   // --count lets the section narrow to fit when there are fewer products than fit in a row
   return (
     <div className={`collection collection--${collection.slug}`} style={{ "--count": products.length } as CSSProperties}>
@@ -81,8 +90,14 @@ async function Collection({ params }: Pick<PageProps<"/shop/[collection]">, "par
         <h1>{collection.name}</h1>
         <p>{collection.description}</p>
       </header>
+      {allSold && (
+        <div className="sold-out-note">
+          <p className="sold-out-note__message">Every piece in this collection has found a home.</p>
+          {waitlist && <WaitlistForm collection={collection.slug} />}
+        </div>
+      )}
       <SortedProductList products={products} />
-      {hasWaitlist(collection) && <WaitlistForm collection={collection.slug} heading="More products coming soon" />}
+      {waitlist && !allSold && <WaitlistForm collection={collection.slug} heading="More products coming soon" />}
     </div>
   );
 }

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Shop" };
 export default function ShopPage() {
   return (
     <>
-      <h1>Shop</h1>
+      <h1 className="shop-heading">Hand-painted Ukrainian Petrykivka ceramics, made in the UK</h1>
       <section>
         <h2>
           <Link href="/shop/all" prefetch>Shop All</Link>

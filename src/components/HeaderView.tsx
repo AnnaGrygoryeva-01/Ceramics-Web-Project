@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react'
 import Link from 'next/link'
+import { INSTAGRAM_URL } from '@/lib/site'
 import { CartIcon, InstagramIcon, MenuIcon } from './HeaderIcons'
 import ThemeToggle from './ThemeToggle'
 import brace from './UI/nav-bar-line.png'
-
-const INSTAGRAM_URL = 'https://www.instagram.com/anna.gry.ceramics/'
 
 // Opens Instagram in a new tab, so the shop stays open
 function InstagramLink ({ className }: { className?: string }) {

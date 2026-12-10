@@ -36,12 +36,38 @@ describe("SortedProductList", () => {
     expect(names()).toEqual(["Vase", "Small Brush", "Bowl", "Large Brush"]);
   });
 
-  test("sorts sold out products last, keeping the featured order otherwise", async () => {
+  test("puts sold out products last by default, keeping the featured order otherwise", () => {
+    render(<SortedProductList products={["mug", "vase", "small-brush", "bowl"].map(fixture)} />);
+    expect(names()).toEqual(["Vase", "Small Brush", "Bowl", "Mug"]);
+  });
+
+  test("keeps sold out products last when sorting by price", async () => {
     const user = userEvent.setup();
     render(<SortedProductList products={["mug", "vase", "small-brush", "bowl"].map(fixture)} />);
 
-    await pick(user, "Sort by", "Availability");
-    expect(names()).toEqual(["Vase", "Small Brush", "Bowl", "Mug"]);
+    await pick(user, "Sort by", "Price: low to high");
+    expect(names().at(-1)).toBe("Mug");
+
+    await pick(user, "Sort by", "Price: high to low");
+    expect(names().at(-1)).toBe("Mug");
+  });
+
+  test("no longer offers a separate availability sort", async () => {
+    const user = userEvent.setup();
+    render(<SortedProductList products={list} />);
+    await user.click(within(screen.getByText("Sort by").parentElement!).getByRole("combobox"));
+    expect(screen.queryByRole("option", { name: "Availability" })).not.toBeInTheDocument();
+  });
+
+  test("shows a collection as one card linking to its page, priced from its cheapest product", () => {
+    const brushes = fixtureCollections.find((c) => c.slug === "brushes")!;
+    const teaser = { teaser: brushes, products: ["small-brush", "large-brush"].map(fixture) };
+    render(<SortedProductList products={[fixture("mug"), teaser, fixture("vase")]} />);
+
+    // The sold out mug goes after it
+    expect(names()).toEqual([brushes.name, "Vase", "Mug"]);
+    expect(screen.getByRole("link", { name: `See more ${brushes.name}` })).toHaveAttribute("href", "/shop/brushes");
+    expect(screen.getByText(/^From £/)).toBeInTheDocument();
   });
 
   test("filters by collection when collections are given", async () => {

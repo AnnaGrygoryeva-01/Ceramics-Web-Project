@@ -12,7 +12,7 @@ const signatureFont = Allura({ weight: '400', subsets: ['latin'] })
 export default function AboutPage () {
   return (
     <div className='about'>
-      <h1>About</h1>
+      <h1>About Me</h1>
 
       <div className='about__body'>
         <p>

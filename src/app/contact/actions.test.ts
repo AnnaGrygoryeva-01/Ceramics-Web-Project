@@ -29,7 +29,7 @@ afterEach(() => {
 
 const NOT_SENT = {
   ok: false,
-  message: "Sorry, your message couldn't be sent. Please try again, or email me at annagryceramics@gmail.com.",
+  message: "Sorry, your message couldn't be sent. Please try again, or email us at annagryceramics@gmail.com.",
 };
 
 describe("sendMessage", () => {

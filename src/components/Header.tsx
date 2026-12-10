@@ -26,7 +26,7 @@ function HeaderContainer () {
   const getProduct = useProductLookup()
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href)
+    pathname === href || pathname.startsWith(`${href}/`)
 
   // Mobile menu. Closes when the page changes (including the browser's back
   // button) and on Escape.

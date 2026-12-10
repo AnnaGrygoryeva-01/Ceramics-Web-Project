@@ -30,8 +30,8 @@ async function Unsubscribe({ searchParams }: Pick<PageProps<"/unsubscribe">, "se
   if (!valid) {
     return (
       <p>
-        Sorry, this unsubscribe link isn&rsquo;t complete. Please use the whole link from the email, or email me at{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and I&rsquo;ll remove you.
+        Sorry, this unsubscribe link isn&rsquo;t complete. Please use the whole link from the email, or email us at{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we&rsquo;ll remove you.
       </p>
     );
   }

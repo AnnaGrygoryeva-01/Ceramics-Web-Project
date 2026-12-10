@@ -10,7 +10,7 @@ const SENT: ContactState = { ok: true, message: "Thanks! Your message has been s
 
 const NOT_SENT: ContactState = {
   ok: false,
-  message: `Sorry, your message couldn't be sent. Please try again, or email me at ${CONTACT_EMAIL}.`,
+  message: `Sorry, your message couldn't be sent. Please try again, or email us at ${CONTACT_EMAIL}.`,
 };
 
 // Resend's test sender works until the shop's own domain is verified with Resend.

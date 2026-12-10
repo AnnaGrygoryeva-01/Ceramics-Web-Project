@@ -13,7 +13,7 @@ export default function UnsubscribeForm({ email, token }: { email: string; token
   if (state?.ok) {
     return (
       <p role="status">
-        Done. <strong>{email}</strong> won&rsquo;t get any more emails from me. If you change your mind, you can join a
+        Done. <strong>{email}</strong> won&rsquo;t get any more emails from us. If you change your mind, you can join a
         waitlist again from the <Link href="/shop">shop</Link>.
       </p>
     );
@@ -29,7 +29,7 @@ export default function UnsubscribeForm({ email, token }: { email: string; token
       <input type="hidden" name="token" value={token} />
       {state && !state.ok && (
         <p className="contact-form__error" role="alert">
-          Sorry, that didn&rsquo;t work. Please try again, or email me at {CONTACT_EMAIL} and I&rsquo;ll remove you.
+          Sorry, that didn&rsquo;t work. Please try again, or email us at {CONTACT_EMAIL} and we&rsquo;ll remove you.
         </p>
       )}
       <button type="submit" className="button" disabled={pending}>

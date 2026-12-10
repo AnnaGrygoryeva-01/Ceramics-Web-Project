@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import Gallery, { type GalleryTile } from '@/components/Gallery'
+
+export const metadata: Metadata = { title: 'Gallery' }
 
 // Placeholder tiles: add an image (and alt text) to each as photos are ready.
 // col/cols/row/rows place the tile in the mosaic, phoneCols/phoneRows size it on

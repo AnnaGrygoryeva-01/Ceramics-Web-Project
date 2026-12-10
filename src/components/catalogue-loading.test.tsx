@@ -16,7 +16,7 @@ beforeEach(() => {
 
 test("nothing can be added until stock is known", () => {
   render(<AddToCartButton product={fixture("vase")} />);
-  expect(screen.getByRole("button", { name: "Add to cart" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Loading…" })).toBeDisabled();
 });
 
 test("a product with no stock of its own already shows as sold out", () => {
@@ -26,7 +26,7 @@ test("a product with no stock of its own already shows as sold out", () => {
 
 test("a set doesn't flash as sold out, and its picker is usable", () => {
   render(<AddToCartButton product={fixture("brush-set")} />);
-  expect(screen.getByRole("button", { name: "Add to cart" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Loading…" })).toBeDisabled();
   expect(screen.getAllByRole("combobox")).toHaveLength(2);
 });
 

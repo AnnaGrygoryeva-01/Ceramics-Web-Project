@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react'
 import Link from 'next/link'
+import { INSTAGRAM_URL } from '@/lib/site'
 import { CartIcon, InstagramIcon, MenuIcon } from './HeaderIcons'
 import ThemeToggle from './ThemeToggle'
 import brace from './UI/nav-bar-line.png'
-
-const INSTAGRAM_URL = 'https://www.instagram.com/anna.gry.ceramics/'
 
 // Opens Instagram in a new tab, so the shop stays open
 function InstagramLink ({ className }: { className?: string }) {
@@ -23,7 +22,7 @@ function InstagramLink ({ className }: { className?: string }) {
 
 const links = [
   { href: '/shop', label: 'Shop' },
-  { href: '/', label: 'Gallery' },
+  { href: '/gallery', label: 'Gallery' },
   { href: '/faq', label: 'FAQ' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' }
@@ -50,7 +49,7 @@ export default function HeaderView ({ cartCount, isActive, menuOpen, onToggleMen
       >
         <MenuIcon />
       </button>
-      <Link href='/' className='logo' aria-label='Handmade Ceramics by Anna Grygoryeva, home'>
+      <Link href='/shop' className='logo' aria-label='Handmade Ceramics by Anna Grygoryeva, home'>
         {/* Drawn in the text colour from a cut-out of the logo, so it follows the theme */}
         <span className='logo__mark' />
       </Link>

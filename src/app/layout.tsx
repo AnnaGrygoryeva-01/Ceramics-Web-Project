@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, sharedOpenGraph } from '@/lib/site'
 import { applyThemeScript } from '@/lib/theme'
@@ -28,11 +28,7 @@ export default function RootLayout ({ children }: LayoutProps<'/'>) {
       <body>
         <Header />
         <main>{children}</main>
-        <footer>
-          <p>
-            &copy; 2026 Anna Grygoryeva &middot; <Link href='/privacy'>Privacy</Link>
-          </p>
-        </footer>
+        <Footer />
       </body>
     </html>
   )

@@ -9,7 +9,7 @@ export default function ContactPage() {
     <div className="contact-page">
       <h1>Contact</h1>
       <p>
-        Questions about an order, a piece, or a custom request? Send a message below, or email me at{" "}
+        Questions about an order, a piece, or a custom request? Send a message below, or email us at{" "}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
       <ContactForm />

@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { isSoldOut } from "@/lib/cart-stock";
 import { useProductLookup } from "@/lib/catalogue-store";
 import type { Product } from "@/lib/products";
 import { getPieces, usePiece } from "./PieceChoice";
@@ -20,7 +19,7 @@ type Props = {
 };
 
 // One photo in the carousel: a piece the customer can pick, or an extra photo
-type Slide = { key: string; src?: string; alt: string; label: string; piece?: string; sold?: boolean };
+type Slide = { key: string; src?: string; alt: string; label: string; piece?: string };
 
 // The product's photo, or a carousel: every piece of a product with pieces, in
 // step with the piece picker, then (on its page) the product's extra photos.
@@ -39,7 +38,6 @@ export default function ProductPhotos({ product, sizes, priority, href, enlarge,
           alt: piece.alt ?? piece.name,
           label: name,
           piece: name,
-          sold: !piece.stock,
         }))
       : [{ key: "main", src: product.image, alt: product.alt ?? product.name, label: "Photo 1" }]),
     // Numbered after the main photo, or on their own after pieces ("No. 1", "No. 2", "Extra photo 1")
@@ -148,13 +146,10 @@ export default function ProductPhotos({ product, sizes, priority, href, enlarge,
   );
 
   if (slides.length < 2) {
-    // Labelled "Sold" like a sold piece in a carousel, so every sold-out photo
-    // says so. A set is sold out when its picks are.
-    const sold = getProduct ? isSoldOut(getProduct, product) : !product.options && !product.stock;
     return (
       <>
         {linked(
-          <ProductImage product={product} sizes={sizes} priority={priority} sold={sold} />,
+          <ProductImage product={product} sizes={sizes} priority={priority} />,
           product.image,
           product.alt ?? product.name,
         )}
@@ -181,7 +176,6 @@ export default function ProductPhotos({ product, sizes, priority, href, enlarge,
               slide.src,
               slide.alt,
             )}
-            {slide.sold && <span className="carousel__sold">Sold</span>}
           </div>
         ))}
       </div>

@@ -107,8 +107,23 @@ main, footer
 
 main
   flex: 1
-  padding-top: 32px
+  // Close under the menu's curl, so more of the page shows without scrolling.
+  // Phones have no curl under the menu, so they keep a little more room.
+  padding-top: 12px
   padding-bottom: var(--page-bottom)
+
+  @media (max-width: 700px)
+    padding-top: 28px
+
+  // The page's heading starts right at that padding
+  > h1:first-child,
+  > :first-child > h1:first-child
+    margin-top: 0
+
+  // Page titles (About Me, Contact, FAQ…), quieter than the browser's 2em.
+  // Collection and product names have their own sizes.
+  h1
+    font-size: 1.6rem
 
 footer
   padding-bottom: 24px
@@ -699,16 +714,6 @@ main:has(> .product-page:not([style*="display: none"]))
     &:focus-visible
       outline: 2px solid var(--nav-current)
       outline-offset: -4px
-
-.carousel__sold
-  position: absolute
-  top: 8px
-  left: 8px
-  padding: 2px 8px
-  background: var(--surface)
-  color: var(--ink)
-  font-size: 0.8rem
-  letter-spacing: 0.02em
 
 @media (prefers-reduced-motion: reduce)
   .carousel__track
@@ -1512,7 +1517,9 @@ html:has(.lightbox[open])
 
 .collection-card__name
   margin: 0
-  font-size: 1.3rem
+  // Light, so the photos lead
+  font-size: 1.15rem
+  font-weight: normal
   text-align: center
 
 // Without motion: fade between the two sides instead of turning
@@ -2258,7 +2265,7 @@ main:has(> .admin)
   width: 100%
   // A mild frame: a thin, see-through pale mount with a soft shadow
   box-sizing: border-box
-  padding: 3px
+  padding: 1.5px
   background: color-mix(in srgb, var(--surface) 50%, transparent)
   box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 15%, transparent)
 
@@ -2345,10 +2352,25 @@ main:has(> .admin)
 // width (it shrinks with the screen), then two even lines on phones. Light and
 // italic, like a tagline.
 .shop-heading
-  font-size: clamp(1.125rem, 2.9vw, 1.6rem)
+  font-size: clamp(1rem, 2.4vw, 1.3rem)
   font-weight: normal
   font-style: italic
   text-wrap: balance
+
+// "Collections" with a "Shop all" button at the other end of the row
+.shop-section-head
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 16px
+  margin: 24px 0 20px
+
+  h2
+    margin: 0
+    font-size: 1.25rem
+
+  .button
+    text-decoration: none
 
 // Collection page when everything has sold: one note above the cards, with the
 // waitlist form inside it (see the collection page)

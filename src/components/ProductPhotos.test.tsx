@@ -61,13 +61,12 @@ describe("ProductPhotos", () => {
     expect(screen.queryByRole("group", { name: /Photos of/ })).not.toBeInTheDocument();
   });
 
-  test("pieces get a slide each, with the sold ones marked", () => {
+  test("pieces get a slide each, with no Sold label on the photos (the button says it)", () => {
     render(<Bauble />);
     const carousel = screen.getByRole("group", { name: "Photos of Bauble" });
     const slides = within(carousel).getAllByRole("group");
     expect(slides.map((s) => s.getAttribute("aria-label"))).toEqual(["No. 1, 1 of 3", "No. 2, 2 of 3", "No. 3, 3 of 3"]);
-    expect(within(slides[1]).getByText("Sold")).toBeInTheDocument();
-    expect(within(slides[0]).queryByText("Sold")).not.toBeInTheDocument();
+    expect(within(carousel).queryByText("Sold")).not.toBeInTheDocument();
   });
 
   test("the arrows move between pieces and pick them", async () => {
@@ -121,11 +120,8 @@ describe("ProductPhotos", () => {
   });
 });
 
-test("a sold-out product with one photo is labelled Sold, like a sold piece; one in stock isn't", () => {
-  const { unmount } = render(<ProductPhotos product={fixture("mug")} sizes="300px" />); // Stock 0
-  expect(screen.getByText("Sold")).toBeInTheDocument();
-  unmount();
-  render(<ProductPhotos product={fixture("vase")} sizes="300px" />);
+test("a sold-out product's photo has no Sold label (the button says it)", () => {
+  render(<ProductPhotos product={fixture("mug")} sizes="300px" />); // Stock 0
   expect(screen.queryByText("Sold")).toBeNull();
 });
 

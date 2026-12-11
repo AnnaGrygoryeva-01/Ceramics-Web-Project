@@ -564,6 +564,11 @@ footer
 // it, only while a product page shows: other pages rely on their margins
 // collapsing, which a flex container stops. Next keeps a page you've left in the
 // DOM with an inline display: none, hence the :not().
+// The Shop page is short, so it sits a little lower, between the menu and the footer
+main:has(> .shop-heading)
+  @media (min-width: 701px)
+    padding-top: 44px
+
 main:has(> .product-page:not([style*="display: none"]))
   display: flex
   flex-direction: column
@@ -833,6 +838,12 @@ main:has(> .product-page:not([style*="display: none"]))
   opacity: 0
   pointer-events: none
   transition: opacity 0.2s ease
+
+// The approximate size, on its own line under the size name
+.brush-spot__note
+  display: block
+  font-size: 0.8rem
+  opacity: 0.8
 
 // For a brush whose tip is at the photo's edge: above the brush, a little along it
 .brush-spot--label-above .brush-spot__label

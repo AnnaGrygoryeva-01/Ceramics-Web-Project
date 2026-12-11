@@ -7,6 +7,18 @@ import BrushPhotos, { type Photo } from "./BrushPhotos";
 import ProductPrice from "./ProductPrice";
 
 const PHOTOS: Photo[] = [
+  // The single brushes first, then the bundles
+  {
+    src: "/products/brushes/brushes-close-up.jpg",
+    alt: "Close-up of the small, medium and large brush tips",
+    hint: { hover: "Hover over a brush to see its size", touch: "Tap a brush to see its size" },
+    // Measured on the photo: the tip of each brush, and its slope to the right edge
+    spots: [
+      { label: "Large", note: "approx. 2 cm", x: 51, y: 41.5, length: 56, angle: 28.6 },
+      { label: "Medium", note: "approx. 1.7 cm", x: 43.5, y: 50.5, length: 63, angle: 27.2 },
+      { label: "Small", note: "approx. 1.5 cm", x: 36.5, y: 57, length: 72, angle: 28.1 },
+    ],
+  },
   {
     src: "/products/brushes/brushes-general.jpg",
     alt: "Petrykivka brushes on linen pouches: a set of three, a set of two and a single brush",
@@ -16,17 +28,6 @@ const PHOTOS: Photo[] = [
       { label: "Bundle of 3", x: 60, y: 16, length: 41, angle: 16.5, thickness: 20 },
       { label: "Bundle of 2", x: 35.5, y: 35, length: 68, angle: 18.7, thickness: 14 },
       { label: "Single", x: 2.5, y: 62.5, length: 104, angle: 20.6, labelAbove: true },
-    ],
-  },
-  {
-    src: "/products/brushes/brushes-close-up.jpg",
-    alt: "Close-up of the small, medium and large brush tips",
-    hint: { hover: "Hover over a brush to see its size", touch: "Tap a brush to see its size" },
-    // Measured on the photo: the tip of each brush, and its slope to the right edge
-    spots: [
-      { label: "Large", x: 51, y: 41.5, length: 56, angle: 28.6 },
-      { label: "Medium", x: 43.5, y: 50.5, length: 63, angle: 27.2 },
-      { label: "Small", x: 36.5, y: 57, length: 72, angle: 28.1 },
     ],
   },
   // Landscape, so shown whole rather than cropped to the portrait frame

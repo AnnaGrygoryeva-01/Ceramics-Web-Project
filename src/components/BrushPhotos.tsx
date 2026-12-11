@@ -21,8 +21,10 @@ export type Photo = {
 // angle is how far the brush slopes down to the right, in degrees. thickness
 // (% of the width) is wider to cover a group of brushes. The label shows left
 // of the tip, or above the brush when the tip is at the photo's left edge.
+// note: a smaller line under the label, e.g. the brush's approximate size.
 export type Spot = {
   label: string;
+  note?: string;
   x: number;
   y: number;
   length: number;
@@ -210,9 +212,10 @@ function Spots({ spots, hint }: { spots: Spot[]; hint?: Photo["hint"] }) {
           style={{ left: `${spot.x}%`, top: `${spot.y}%`, "--length": `${spot.length}cqw`, "--angle": `${spot.angle}deg`, "--thickness": `${spot.thickness ?? 7}cqw` } as CSSProperties}
         >
           {/* Focusable so a tap (or Tab) shows the size too */}
-          <span className="brush-spot__band" tabIndex={0} aria-label={spot.label} role="img" />
+          <span className="brush-spot__band" tabIndex={0} aria-label={spot.note ? `${spot.label}, ${spot.note}` : spot.label} role="img" />
           <span className="brush-spot__label" aria-hidden="true">
             {spot.label}
+            {spot.note && <span className="brush-spot__note">{spot.note}</span>}
           </span>
         </span>
       ))}

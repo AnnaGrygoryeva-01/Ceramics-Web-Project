@@ -559,16 +559,17 @@ footer
   .product-card .product-image img
     transition: none
 
+// The Shop page is short, so on wider screens it sits a little lower, between
+// the menu and the footer
+main:has(> .shop-heading)
+  @media (min-width: 701px)
+    padding-top: 44px
+
 // Product page: the back link at the top, then the product in the middle of
 // the space left down to the footer. main becomes a column so the page can fill
 // it, only while a product page shows: other pages rely on their margins
 // collapsing, which a flex container stops. Next keeps a page you've left in the
 // DOM with an inline display: none, hence the :not().
-// The Shop page is short, so it sits a little lower, between the menu and the footer
-main:has(> .shop-heading)
-  @media (min-width: 701px)
-    padding-top: 44px
-
 main:has(> .product-page:not([style*="display: none"]))
   display: flex
   flex-direction: column

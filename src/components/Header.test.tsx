@@ -47,8 +47,8 @@ describe("cart link", () => {
 
 describe("current page", () => {
   test.each([
-    ["/gallery", "Gallery"],
     ["/shop", "Shop"],
+    ["/about", "About"],
     ["/shop/floral/vase", "Shop"],
     ["/faq", "FAQ"],
   ])("%s marks %s", (pathname, label) => {

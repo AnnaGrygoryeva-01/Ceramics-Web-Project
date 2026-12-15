@@ -2,14 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 import SortedProductList, { type CollectionTeaser } from "@/components/SortedProductList";
-import type { Collection, Product } from "@/lib/products";
+import { AS_ONE_CARD, type Collection, type Product } from "@/lib/products";
 import { getCatalogue } from "@/server/catalogue";
 
 export const metadata: Metadata = { title: "Shop All" };
-
-// Collections shown as one card linking to their own page, rather than every
-// product, because their products are variations of one thing (brush sizes, sets)
-const AS_ONE_CARD = ["brushes"];
 
 // Every product, taking one from each collection in turn so the "Featured" order
 // is a mix rather than one collection after another. A collection in AS_ONE_CARD

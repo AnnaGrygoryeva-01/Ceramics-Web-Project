@@ -1,9 +1,7 @@
-import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import { INSTAGRAM_URL } from '@/lib/site'
-import { CartIcon, InstagramIcon, MenuIcon } from './HeaderIcons'
+import { CartIcon, InstagramIcon, MenuIcon, SearchIcon } from './HeaderIcons'
 import ThemeToggle from './ThemeToggle'
-import brace from './UI/nav-bar-line.png'
 
 // Opens Instagram in a new tab, so the shop stays open
 function InstagramLink ({ className }: { className?: string }) {
@@ -22,7 +20,8 @@ function InstagramLink ({ className }: { className?: string }) {
 
 const links = [
   { href: '/shop', label: 'Shop' },
-  { href: '/gallery', label: 'Gallery' },
+  // Hidden for now; the page still works at /gallery
+  // { href: '/gallery', label: 'Gallery' },
   { href: '/faq', label: 'FAQ' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' }
@@ -66,12 +65,6 @@ export default function HeaderView ({ cartCount, isActive, menuOpen, onToggleMen
             </Link>
           ))}
         </div>
-        {/* The brace's shape filled with the ink colour (see .top-bar__brace) */}
-        <span
-          className='top-bar__brace'
-          aria-hidden='true'
-          style={{ '--brace': `url(${brace.src})`, '--brace-ratio': brace.width / brace.height } as CSSProperties}
-        />
         {/* The header's own switch and Instagram link are hidden on phones, so they
             live in the menu there, one above the other */}
         <div className='top-bar__icons'>
@@ -81,6 +74,15 @@ export default function HeaderView ({ cartCount, isActive, menuOpen, onToggleMen
       </nav>
       <InstagramLink />
       <ThemeToggle />
+      <Link
+        href='/search'
+        className='search-link'
+        aria-label='Search'
+        aria-current={isActive('/search') ? 'page' : undefined}
+        onClick={onCloseMenu}
+      >
+        <SearchIcon />
+      </Link>
       <Link
         href='/cart'
         className='cart-link'

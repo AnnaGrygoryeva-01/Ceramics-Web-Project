@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { ProductFileEntry } from "@/server/domain/catalogue";
+import { STANDARD_DETAILS, type ProductFileEntry } from "@/server/domain/catalogue";
 import { draftToEntry, emptyDraft, entryToDraft } from "./draft";
 
 const roundTrips: [string, ProductFileEntry][] = [
@@ -36,14 +36,25 @@ const roundTrips: [string, ProductFileEntry][] = [
   ["pieces sharing the product's price", { slug: "star", name: "Star", price: 900, description: "", variants: [{ slug: "star-01", label: "No. 1", stock: 1 }] }],
 ];
 
+const details = { material: "Porcelain", technique: ["Wheel-thrown", "Hand-painted"], finish: "Matte glaze" };
+
 describe("the admin form's drafts", () => {
-  test.each(roundTrips)("%s comes back unchanged after editing", (_, entry) => {
+  test.each(roundTrips)("%s comes back unchanged after editing", (_, saved) => {
+    const entry = { ...saved, details };
     expect(draftToEntry(entryToDraft("c", entry))).toEqual({ entry, problems: [] });
   });
 
   test("typed prices and stock become pence and numbers", () => {
     const draft = { ...emptyDraft("c"), slug: "mug", name: " Mug ", price: "£12.5", stock: "3" };
-    expect(draftToEntry(draft).entry).toEqual({ slug: "mug", name: "Mug", description: "", price: 1250, stock: 3 });
+    expect(draftToEntry(draft).entry).toEqual({ slug: "mug", name: "Mug", description: "", price: 1250, stock: 3, details: STANDARD_DETAILS });
+  });
+
+  test("details: the usual ones to start with, none for the brushes, and empty when nothing is chosen", () => {
+    const jug = roundTrips[0][1];
+    expect(entryToDraft("c", jug)).toMatchObject({ material: "Stoneware", technique: ["Hand-built", "Hand-painted"], finish: "Clear glossy glaze" });
+    expect(entryToDraft("brushes", jug)).toMatchObject({ material: "", technique: [], finish: "" });
+    const none = { ...entryToDraft("c", jug), material: "", technique: [], finish: "" };
+    expect(draftToEntry(none).entry.details).toEqual({});
   });
 
   test("empty photo slots are dropped", () => {

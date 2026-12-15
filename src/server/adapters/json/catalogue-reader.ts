@@ -62,10 +62,10 @@ export function checkCatalogue({ collections, products }: CatalogueFiles) {
 // picked through a single option; a lone variant is just the product's stock.
 // The product's price is the cheapest piece's, for sorting and until one is picked.
 function toProducts(entry: ProductFileEntry, collection: string): Product[] {
-  const { slug, name, description, size, options, photos } = entry;
+  const { slug, name, description, size, options, photos, details } = entry;
   const variants = (entry.variants ?? []).map((v) => ({ ...v, price: (v.price ?? entry.price)! }));
   const price = variants.length > 0 ? Math.min(...variants.map((v) => v.price)) : entry.price!;
-  const product = { slug, collection, name, price, description, size };
+  const product = { slug, collection, name, price, description, size, details };
   // Extra photos belong to the product, not to its pieces
   const extra = photos && photos.length > 0 ? { photos } : {};
 

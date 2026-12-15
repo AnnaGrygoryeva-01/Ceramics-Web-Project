@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import AddToCartButton from "@/components/AddToCartButton";
 import { PieceChoiceProvider } from "@/components/PieceChoice";
 import ProductPhotos from "@/components/ProductPhotos";
+import ProductDetails from "@/components/ProductDetails";
 import ProductPrice from "@/components/ProductPrice";
 import ProductSize from "@/components/ProductSize";
 import SnowBackground from "@/components/SnowBackground";
@@ -71,12 +72,11 @@ async function Product({ params }: Pick<PageProps<"/shop/[collection]/[product]"
             <h1>{product.name}</h1>
             <ProductPrice product={product} className="product__price" />
             <p>{product.description}</p>
-            <ProductSize product={product} />
             {/* Sets and pieces have no stock of their own, it depends on what's picked.
                 Stock is only mentioned when it's the last one. */}
             {!product.options && product.stock === 1 && <p>1 left in stock</p>}
-            {!product.options && !product.stock && <p>Sold out</p>}
             <AddToCartButton product={product} />
+            <ProductDetails product={product} size={<ProductSize product={product} />} />
           </div>
         </PieceChoiceProvider>
       </div>

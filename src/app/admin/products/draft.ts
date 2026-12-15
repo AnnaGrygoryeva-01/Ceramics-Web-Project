@@ -1,4 +1,4 @@
-import type { ProductFileEntry } from "@/server/domain/catalogue";
+import { defaultDetails, type ProductFileEntry } from "@/server/domain/catalogue";
 import { parsePrice } from "@/server/application/edit-catalogue";
 
 // A product as the admin form holds it: prices and stock still as typed text,
@@ -22,6 +22,10 @@ export type ProductDraft = {
   stock: string;
   pieces: PieceDraft[];
   set: { label: string; count: string; values: Record<string, string> }; // Choice shown -> product slug
+  // Shown under "Details" on the product's page; empty means not shown
+  material: string;
+  technique: string[];
+  finish: string;
 };
 
 const text = (value: string) => value.trim() || undefined;
@@ -54,6 +58,13 @@ export function draftToEntry(draft: ProductDraft): { entry: ProductFileEntry; pr
     description: draft.description.trim(),
     size: text(draft.size),
     photos: photos.length > 0 ? photos : undefined,
+    // Always stored, even with nothing chosen: then the page shows no details,
+    // rather than the usual ones
+    details: {
+      material: text(draft.material),
+      technique: draft.technique.length > 0 ? draft.technique : undefined,
+      finish: text(draft.finish),
+    },
   };
 
   if (draft.kind === "pieces") {
@@ -131,7 +142,13 @@ export function entryToDraft(collection: string, entry: ProductFileEntry): Produ
       count: String(entry.options?.count ?? 2),
       values: entry.options?.values ?? {},
     },
+    // What the shop shows for it now: its own details, or the usual ones
+    ...detailsDraft(entry.details ?? defaultDetails(collection)),
   };
+}
+
+function detailsDraft(details: ProductFileEntry["details"]) {
+  return { material: details?.material ?? "", technique: details?.technique ?? [], finish: details?.finish ?? "" };
 }
 
 export function emptyDraft(collection: string): ProductDraft {
@@ -150,5 +167,7 @@ export function emptyDraft(collection: string): ProductDraft {
     stock: "1",
     pieces: [],
     set: { label: "Item", count: "2", values: {} },
+    // A new piece starts with the usual details
+    ...detailsDraft(defaultDetails(collection)),
   };
 }

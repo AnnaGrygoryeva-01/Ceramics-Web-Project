@@ -5,19 +5,29 @@ import { clearCart, setQuantity } from "@/lib/cart";
 import { useCartLines } from "@/lib/cart-lines";
 import CartTable from "./CartTable";
 
-export function EmptyCart() {
+// "Your cart is empty" and a way back to the shop, centred. It's the cart page's
+// heading (h1); on the checkout page, which has its own, it's an h2.
+export function EmptyCart({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) {
   return (
-    <p>
-      Your cart is empty. <Link href="/shop">Browse the shop</Link>
-    </p>
+    <div className="empty-cart">
+      <Heading>Your cart is empty</Heading>
+      <Link href="/shop" className="button">
+        Continue shopping
+      </Link>
+    </div>
   );
 }
 
 export default function CartView() {
   const { lines, count } = useCartLines();
 
-  if (!lines) return count > 0 ? <p>Loading…</p> : <EmptyCart />;
-  if (lines.length === 0) return <EmptyCart />;
+  if (!lines) return count > 0 ? <p>Loading…</p> : <EmptyCart heading="h1" />;
+  if (lines.length === 0) return <EmptyCart heading="h1" />;
 
-  return <CartTable lines={lines} onSetQuantity={setQuantity} onClear={clearCart} />;
+  return (
+    <>
+      <h1>Your cart</h1>
+      <CartTable lines={lines} onSetQuantity={setQuantity} onClear={clearCart} />
+    </>
+  );
 }

@@ -17,7 +17,8 @@ describe("CartView", () => {
   test("empty cart links to the shop", () => {
     render(<CartView />);
     expect(screen.getByText(/Your cart is empty/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/shop");
+    expect(screen.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Continue shopping" })).toHaveAttribute("href", "/shop");
   });
 
   test("a cart with only removed products counts as empty", () => {

@@ -21,7 +21,8 @@ test("nothing can be added until stock is known", () => {
 
 test("a product with no stock of its own already shows as sold out", () => {
   render(<AddToCartButton product={fixture("mug")} />);
-  expect(screen.getByRole("button", { name: "Sold out" })).toBeDisabled();
+  expect(screen.getByText("Sold out")).toBeInTheDocument();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
 test("a set doesn't flash as sold out, and its picker is usable", () => {

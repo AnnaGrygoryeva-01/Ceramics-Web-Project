@@ -66,7 +66,7 @@ describe("SortedProductList", () => {
 
     // The sold out mug goes after it
     expect(names()).toEqual([brushes.name, "Vase", "Mug"]);
-    expect(screen.getByRole("link", { name: `See more ${brushes.name}` })).toHaveAttribute("href", "/shop/brushes");
+    expect(screen.getByRole("link", { name: brushes.name })).toHaveAttribute("href", "/shop/brushes");
     expect(screen.getByText(/^From £/)).toBeInTheDocument();
   });
 
@@ -85,9 +85,15 @@ describe("SortedProductList", () => {
     expect(names()).toHaveLength(4);
   });
 
-  test("each card links to its product and shows the price", () => {
+  test("each card links to its product and shows the price, with no cart button", () => {
     render(<SortedProductList products={[fixture("vase")]} />);
     expect(screen.getByRole("link", { name: "Vase" })).toHaveAttribute("href", "/shop/floral/vase");
     expect(screen.getByText("£48.00")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /add to cart|sold out/i })).not.toBeInTheDocument();
+  });
+
+  test("a sold out product says so on its card", () => {
+    render(<SortedProductList products={["vase", "mug"].map(fixture)} />);
+    expect(screen.getAllByText("Sold out")).toHaveLength(1);
   });
 });

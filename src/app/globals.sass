@@ -1,11 +1,14 @@
 // Colours, sampled from the design mockups. The theme is set on <html> as
 // data-theme="day" or "night" (see src/lib/theme.ts and ThemeToggle).
 :root
-  --sky-top: #daeaff
-  --sky-bottom: #adbcc7
+  // Sampled from the reference gradient: lighter for longer at the top, so it
+  // needs a middle stop
+  --sky-top: #deecff
+  --sky-mid: #b5c7da
+  --sky-bottom: #798e9d
   // The Christmas collection keeps the original, bluer gradient
-  --christmas-sky-top: #c9ddfd
-  --christmas-sky-bottom: #7590b5
+  --christmas-sky-top: #d0e2fd
+  --christmas-sky-bottom: #869dbe
   --ink: #0d2d5e
   // Nav link of the page being viewed: a warm clay colour against the blue
   --nav-current: #7f320b
@@ -16,6 +19,7 @@
 
 :root[data-theme="night"]
   --sky-top: #0d406b
+  --sky-mid: #0c2846
   --sky-bottom: #0a1020
   // No separate Christmas sky at night: the snow shows up well on the dark blue
   --christmas-sky-top: var(--sky-top)
@@ -70,15 +74,18 @@ body
 
   // Gradients fixed to the screen so they look the same however long the page is.
   // Gradients can't be animated, so the Christmas one sits on top and fades in.
+  // As tall as 100vh, like the header's copy of them, so the two line up even
+  // while a phone's address bar is showing
   &::before,
   &::after
     content: ""
     position: fixed
-    inset: 0
+    inset: 0 0 auto
+    height: 100vh
     z-index: -1
 
   &::before
-    background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom))
+    background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid), var(--sky-bottom))
 
   &::after
     background: linear-gradient(to bottom, var(--christmas-sky-top), var(--christmas-sky-bottom))
@@ -92,8 +99,8 @@ body
 body:has(.snow:not(.snow--hidden))
   background: var(--christmas-sky-bottom)
 
-  .site-header
-    background-image: linear-gradient(to bottom, var(--christmas-sky-top), var(--christmas-sky-bottom))
+  .site-header::after
+    opacity: 1
 
   &::after
     opacity: 1
@@ -145,28 +152,51 @@ footer
   display: flex
   flex-wrap: wrap
   justify-content: center
-  gap: 8px 28px
+  gap: 6px 22px
   margin: 0
   padding: 0
   list-style: none
-  font-size: 1rem
+  font-size: 0.85rem
+
+  // Phones: closer together, so the links fit on one line
+  @media (max-width: 560px)
+    gap: 6px 14px
+    font-size: 0.8rem
 
   a:hover
     color: var(--nav-current)
 
 .site-footer__copyright
-  margin: 14px 0 0
+  margin: 10px 0 0
+  font-size: 0.75rem
   opacity: 0.75
 
 // Header: one slim row with the logo on the left, the links right beside it
 // and the icons (positioned separately) on the right.
 // Stays at the top while the page scrolls. Its background is the page's own
-// gradient, sized to the screen, so it matches the sky behind it exactly.
+// two gradients (see body), sized to the screen and fading the same way, so it
+// matches the sky behind it at every moment.
 .site-header
   position: sticky
   top: 0
   z-index: 2
-  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom)) 0 0 / 100% 100vh
+
+  &::before,
+  &::after
+    content: ""
+    position: absolute
+    inset: 0
+    z-index: -1
+    background-size: 100% 100vh
+    pointer-events: none
+
+  &::before
+    background-image: linear-gradient(to bottom, var(--sky-top), var(--sky-mid), var(--sky-bottom))
+
+  &::after
+    background-image: linear-gradient(to bottom, var(--christmas-sky-top), var(--christmas-sky-bottom))
+    opacity: 0
+    transition: opacity 4s ease
   display: flex
   align-items: center
   gap: var(--nav-gap)
@@ -356,7 +386,7 @@ footer
     flex-direction: column
     justify-content: center
     gap: 40px
-    background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom))
+    background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid), var(--sky-bottom))
     visibility: hidden
     opacity: 0
     transition: opacity 0.25s ease, visibility 0s 0.25s
@@ -918,12 +948,11 @@ main:has(> .product-page:not([style*="display: none"]))
   > *
     width: calc((100% - (var(--shown) - 1) * var(--gap)) / var(--shown))
 
-// Stacked: photo, name, price, button. The button sits at the bottom so the
-// buttons line up across a row even when a name wraps onto two lines.
+// Stacked: photo, name, price. Products are added to the cart on their own page.
 .product-card
   display: flex
   flex-direction: column
-  gap: 8px
+  gap: 6px
 
   .product-card__name,
   p
@@ -935,11 +964,23 @@ main:has(> .product-page:not([style*="display: none"]))
     font-weight: normal
     line-height: 1.3
 
-  > .add-to-cart,
-  > .cart-stepper,
-  > .product-card__more
-    margin-top: auto
-    align-self: start
+// The photo, with "Sold out" in its top-left corner when nothing is left
+.product-card__photo
+  position: relative
+
+.sold-out-label
+  position: absolute
+  left: 10px
+  top: 10px
+  z-index: 1
+  padding: 3px 10px
+  border-radius: 0
+  background: var(--surface)
+  color: var(--ink)
+  font-size: 0.8rem
+  letter-spacing: 0.02em
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15)
+  pointer-events: none
 
 // Add to cart (see AddToCartButton) and other buttons (.button, e.g. the
 // contact form): outlined like the dropdowns, filling with the ink colour on hover
@@ -1754,33 +1795,21 @@ html:has(.lightbox[open])
   .product-grid
     row-gap: 40px
 
-// Phones: one card per row. Capped in width so the photo doesn't fill the whole
-// screen height, and the button spans the card for an easier tap.
+// Phones: two cards per row, close together, with smaller text so names fit
+// the narrower cards
 @media (max-width: 560px)
   .collection
-    --columns: 1
+    --columns: 2
+    --gap: 14px
 
   .product-grid
-    row-gap: 40px
+    row-gap: 28px
 
   .product-card
-    width: 100%
-    max-width: 320px
+    font-size: 0.9rem
 
-    > .add-to-cart,
-    > .cart-stepper,
-    > .product-card__more
-      align-self: stretch
-
-    > .add-to-cart,
-    > .product-card__more
-      padding: 10px
-
-    > .product-card__more
-      text-align: center
-
-    .cart-stepper button
-      padding: 10px 16px
+    .product-card__name
+      font-size: 1rem
 
 // Christmas collection: the title and description centred at the top, then the
 // products as plain cards, like the other collections
@@ -2399,3 +2428,36 @@ main:has(> .admin)
   p
     margin: 4px 0 0
     opacity: 0.85
+
+// An empty cart: a large line in the middle of the page, with a button back to the shop
+.empty-cart
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: 24px
+  margin: 64px 0
+  text-align: center
+
+  h1,
+  h2
+    margin: 0
+    font-size: clamp(1.75rem, 5vw, 2.4rem)
+    font-weight: normal
+
+  .button
+    padding: 12px 32px
+    font-size: 1rem
+
+// "Details" on a product's page, under the cart button: material, technique,
+// finish and size, one per line
+.product-details
+  margin-top: 16px
+  padding-top: 16px
+  border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent)
+
+  h2
+    margin: 0 0 8px
+    font-size: 1rem
+
+  p
+    margin: 4px 0

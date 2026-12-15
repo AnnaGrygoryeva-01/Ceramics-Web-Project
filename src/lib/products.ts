@@ -1,7 +1,7 @@
 import type { Collection, Product } from '@/server/domain/catalogue'
 
-export type { Collection, Product, ProductOptions } from '@/server/domain/catalogue'
-export { hasWaitlist, unitPrice } from '@/server/domain/catalogue'
+export type { Collection, Product, ProductDetails, ProductOptions } from '@/server/domain/catalogue'
+export { defaultDetails, formatTechnique, hasWaitlist, unitPrice } from '@/server/domain/catalogue'
 
 // Collections shown as one card linking to their own page (on Shop All and in
 // search results), rather than every product, because their products are

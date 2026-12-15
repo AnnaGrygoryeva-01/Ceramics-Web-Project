@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { nextPieceSlug, slugify } from "@/server/application/edit-catalogue";
+import { FINISHES, MATERIALS, TECHNIQUES } from "@/server/domain/catalogue";
 import { saveProductAction } from "./actions";
 import type { PieceDraft, ProductDraft, ProductKind } from "./draft";
 import PhotoField from "./PhotoField";
@@ -168,6 +169,51 @@ export default function ProductForm({ initial, collections, setChoices, uploadUr
           </div>
         )}
       </div>
+
+      <fieldset>
+        <legend>Details</legend>
+        <p className="admin-form__hint">
+          Shown under &ldquo;Details&rdquo; on the product&rsquo;s page, with the size. Leave them empty to show none.
+        </p>
+        <div className="admin-form__row">
+          <div className="field">
+            <label htmlFor="material">Material</label>
+            <select id="material" value={draft.material} onChange={(e) => set({ material: e.target.value })}>
+              <option value="">None</option>
+              {MATERIALS.map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="finish">Finish</label>
+            <select id="finish" value={draft.finish} onChange={(e) => set({ finish: e.target.value })}>
+              <option value="">None</option>
+              {FINISHES.map((f) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p className="admin-form__hint">Technique (tick all that apply):</p>
+        <div className="admin-form__row">
+          {TECHNIQUES.map((t) => (
+            <label key={t} className="admin-check">
+              <input
+                type="checkbox"
+                checked={draft.technique.includes(t)}
+                onChange={(e) =>
+                  set({
+                    // Kept in the list's order, so it reads the same however it was ticked
+                    technique: TECHNIQUES.filter((x) => (x === t ? e.target.checked : draft.technique.includes(x))),
+                  })
+                }
+              />
+              {t}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <PhotoField
         label={draft.kind === "pieces" ? "Main photo (optional: the first piece's is used if empty)" : "Photo"}

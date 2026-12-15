@@ -14,7 +14,7 @@ function tidy<T extends object>(entry: T): T {
 }
 
 async function insertProduct(tx: Database | Transaction, collection: string, entry: ProductFileEntry, position: number) {
-  const { slug, name, price, description, size, image, alt, stock, options, photos } = entry;
+  const { slug, name, price, description, size, image, alt, stock, options, photos, details } = entry;
   const row = {
     collection,
     name,
@@ -26,6 +26,7 @@ async function insertProduct(tx: Database | Transaction, collection: string, ent
     stock: stock ?? null,
     options: options ?? null,
     photos: photos && photos.length > 0 ? photos : null,
+    details: details ?? null,
     position,
   };
   await tx.insert(products).values({ slug, ...row }).onConflictDoUpdate({ target: products.slug, set: row });
@@ -80,6 +81,7 @@ export function createCatalogueStore(db: Database): CatalogueStore {
             stock: optional(p.stock),
             options: optional(p.options),
             photos: optional(p.photos),
+            details: optional(p.details),
             variants: variants.length > 0 ? variants : undefined,
           }),
         );

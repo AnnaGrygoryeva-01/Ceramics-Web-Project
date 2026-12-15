@@ -35,7 +35,7 @@ export function confirmationEmail(
 ): OutgoingEmail {
   const paragraphs = [
     "Hello,",
-    `Thank you for joining the waitlist for the ${collectionName} at ${shop.name}. we'll email you as soon as new pieces are ready.`,
+    `Thank you for joining the waitlist for the ${collectionName} at ${shop.name}. We'll email you as soon as new pieces are ready.`,
     ...(promoEmails ? ["You also asked to hear about news and offers, so we'll send you those too."] : []),
     "If you didn't sign up, or change your mind, you can unsubscribe at any time with the link below.",
     `Anna\n${shop.name}\n${shop.url}`,

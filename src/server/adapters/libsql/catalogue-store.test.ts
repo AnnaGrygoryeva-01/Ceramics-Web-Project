@@ -34,6 +34,7 @@ const small: CatalogueFiles = {
           { image: "/media/0123456789abcdef0123456789abcdef.jpg", alt: "The jug in use" },
         ],
         stock: 2,
+        details: { material: "Stoneware", technique: ["Wheel-thrown", "Hand-painted"], finish: "Matte glaze" },
       },
       { slug: "pair", name: "Pair", price: 5000, description: "", options: { label: "Jug", count: 2, values: { Big: "jug" } } },
     ],

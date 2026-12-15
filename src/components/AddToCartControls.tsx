@@ -33,17 +33,20 @@ export default function AddToCartControls(props: Props) {
     );
   }
 
+  // Nothing left: just say so, rather than show a button that can't be used
+  if (soldOut) return <p className="sold-out-text">Sold out</p>;
+
   // Other picks of a set (or other pieces) already in the cart make the label longer
-  const withCount = inCart > 0 && !soldOut;
+  const withCount = inCart > 0;
   return (
     <button
       type="button"
       className={withCount ? "add-to-cart add-to-cart--with-count" : "add-to-cart"}
-      disabled={soldOut || !available}
+      disabled={!available}
       onClick={onAdd}
     >
       {/* Until the stock loads, say so rather than offer something that may be sold out */}
-      {soldOut ? "Sold out" : loading ? "Loading…" : available ? "Add to cart" : unavailable}
+      {loading ? "Loading…" : available ? "Add to cart" : unavailable}
       {/* Other picks of a set already in the cart */}
       {withCount && ` (${inCart} in your cart)`}
     </button>

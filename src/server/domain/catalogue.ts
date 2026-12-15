@@ -22,6 +22,34 @@ export type ProductOptions = {
   values: Record<string, string> // Name shown -> slug of the product it uses up
 }
 
+// How a piece is made, shown under "Details" on its page and chosen in the
+// admin from these lists
+export type ProductDetails = {
+  material?: string
+  technique?: string[] // e.g. ["Hand-built", "Hand-painted"]
+  finish?: string
+}
+
+export const MATERIALS = ['Stoneware', 'Porcelain', 'Earthenware']
+export const TECHNIQUES = ['Hand-built', 'Wheel-thrown', 'Hand-sculpted', 'Hand-carved', 'Hand-drawn', 'Hand-painted']
+export const FINISHES = ['Clear glossy glaze', 'Matte glaze', 'Satin glaze', 'Unglazed']
+
+// What most pieces are, so a ceramic product without details of its own shows
+// these, and a new product starts with them. The brushes aren't ceramics.
+export const STANDARD_DETAILS: ProductDetails = {
+  material: 'Stoneware',
+  technique: ['Hand-built', 'Hand-painted'],
+  finish: 'Clear glossy glaze',
+}
+const NOT_CERAMIC = ['brushes']
+export const defaultDetails = (collection: string) => (NOT_CERAMIC.includes(collection) ? undefined : STANDARD_DETAILS)
+
+// "Hand-built, hand-sculpted & hand-painted"
+export function formatTechnique(technique: string[]) {
+  const words = technique.map((t, i) => (i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1)))
+  return words.length > 1 ? `${words.slice(0, -1).join(', ')} & ${words.at(-1)}` : (words[0] ?? '')
+}
+
 export type Product = {
   slug: string
   collection: string // Collection slug
@@ -35,6 +63,7 @@ export type Product = {
   photos?: ProductPhoto[] // More photos, after the main one (or the pieces') on its page
   options?: ProductOptions
   hidden?: boolean // A piece of another product, not listed on its own
+  details?: ProductDetails
 }
 
 // One of a product's extra photos: a path inside /public or an uploaded /media
@@ -58,6 +87,7 @@ export type ProductFileEntry = {
   photos?: ProductPhoto[] // More photos of the product, each with its own alt text
   stock?: number
   options?: ProductOptions
+  details?: ProductDetails
   variants?: {
     slug: string
     label: string

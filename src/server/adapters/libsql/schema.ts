@@ -103,6 +103,8 @@ export const products = sqliteTable("products", {
   stock: integer(),
   options: text({ mode: "json" }).$type<{ label: string; count: number; values: Record<string, string> }>(),
   photos: text({ mode: "json" }).$type<{ image: string; alt: string }[]>(), // More photos, after the main one
+  // Material, technique and finish (see ProductDetails)
+  details: text({ mode: "json" }).$type<{ material?: string; technique?: string[]; finish?: string }>(),
   position: integer().notNull(),
 });
 

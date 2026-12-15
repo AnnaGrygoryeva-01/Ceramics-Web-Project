@@ -1,21 +1,25 @@
 // Colours, sampled from the design mockups. The theme is set on <html> as
 // data-theme="day" or "night" (see src/lib/theme.ts and ThemeToggle).
 :root
-  --sky-top: #c2dcff
-  --sky-bottom: #7690a2
+  // Sampled from the reference gradient: lighter for longer at the top, so it
+  // needs a middle stop
+  --sky-top: #deecff
+  --sky-mid: #b5c7da
+  --sky-bottom: #798e9d
   // The Christmas collection keeps the original, bluer gradient
-  --christmas-sky-top: #c9ddfd
-  --christmas-sky-bottom: #7590b5
+  --christmas-sky-top: #d0e2fd
+  --christmas-sky-bottom: #869dbe
   --ink: #0d2d5e
   // Nav link of the page being viewed: a warm clay colour against the blue
   --nav-current: #7f320b
   --badge-text: var(--sky-top)
   // Background for pop-up panels such as the dropdowns
-  --surface: #eaf2ff
+  --surface: #f0f6ff
   color-scheme: light
 
 :root[data-theme="night"]
   --sky-top: #0d406b
+  --sky-mid: #0c2846
   --sky-bottom: #0a1020
   // No separate Christmas sky at night: the snow shows up well on the dark blue
   --christmas-sky-top: var(--sky-top)
@@ -27,20 +31,22 @@
   // Dark form controls and scrollbars
   color-scheme: dark
 
-// Shared so the cart icon can line up with the nav and the corner flowers
+// The header's padding above and below its row, and the row's height
 :root
-  --nav-top: 24px
+  --nav-top: 12px
   --nav-height: 48px
   // Space at the bottom of every page, see main
   --page-bottom: 64px
-  // The width the corner flowers had: the cart icon is still placed by it
-  --corner-width: min(24.5vw, 43vh)
 
 *, *::before, *::after
   box-sizing: border-box
 
 html, body
   margin: 0
+
+// Links to a spot on a page (e.g. /faq#delivery) stop below the fixed header
+html
+  scroll-padding-top: 88px
 
 // Georgia only has old-style digits, which go up and down ("6 × 7 cm"), so the
 // digits alone come from Times New Roman, whose digits sit on one line
@@ -68,15 +74,18 @@ body
 
   // Gradients fixed to the screen so they look the same however long the page is.
   // Gradients can't be animated, so the Christmas one sits on top and fades in.
+  // As tall as 100vh, like the header's copy of them, so the two line up even
+  // while a phone's address bar is showing
   &::before,
   &::after
     content: ""
     position: fixed
-    inset: 0
+    inset: 0 0 auto
+    height: 100vh
     z-index: -1
 
   &::before
-    background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom))
+    background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid), var(--sky-bottom))
 
   &::after
     background: linear-gradient(to bottom, var(--christmas-sky-top), var(--christmas-sky-bottom))
@@ -89,6 +98,9 @@ body
 // on a hidden page after navigating away (see SnowBackground).
 body:has(.snow:not(.snow--hidden))
   background: var(--christmas-sky-bottom)
+
+  .site-header::after
+    opacity: 1
 
   &::after
     opacity: 1
@@ -107,13 +119,12 @@ main, footer
 
 main
   flex: 1
-  // Close under the menu's curl, so more of the page shows without scrolling.
-  // Phones have no curl under the menu, so they keep a little more room.
-  padding-top: 12px
+  // A little room under the header (which adds 12px of its own)
+  padding-top: 28px
   padding-bottom: var(--page-bottom)
 
   @media (max-width: 700px)
-    padding-top: 28px
+    padding-top: 16px
 
   // The page's heading starts right at that padding
   > h1:first-child,
@@ -141,70 +152,90 @@ footer
   display: flex
   flex-wrap: wrap
   justify-content: center
-  gap: 8px 28px
+  gap: 6px 22px
   margin: 0
   padding: 0
   list-style: none
-  font-size: 1rem
+  font-size: 0.85rem
+
+  // Phones: closer together, so the links fit on one line
+  @media (max-width: 560px)
+    gap: 6px 14px
+    font-size: 0.8rem
 
   a:hover
     color: var(--nav-current)
 
 .site-footer__copyright
-  margin: 14px 0 0
+  margin: 10px 0 0
+  font-size: 0.75rem
   opacity: 0.75
 
-// Header: logo on the left, nav centred. The side columns are equal so the nav
-// stays in the middle of the page; the cart is positioned separately.
+// Header: one slim row with the logo on the left, the links right beside it
+// and the icons (positioned separately) on the right.
+// Stays at the top while the page scrolls. Its background is the page's own
+// two gradients (see body), sized to the screen and fading the same way, so it
+// matches the sky behind it at every moment.
 .site-header
-  position: relative
+  position: sticky
+  top: 0
   z-index: 2
-  display: grid
-  grid-template-columns: 1fr auto 1fr
-  // Line everything up with the row of links, not the brace hanging below it
-  align-items: start
+
+  &::before,
+  &::after
+    content: ""
+    position: absolute
+    inset: 0
+    z-index: -1
+    background-size: 100% 100vh
+    pointer-events: none
+
+  &::before
+    background-image: linear-gradient(to bottom, var(--sky-top), var(--sky-mid), var(--sky-bottom))
+
+  &::after
+    background-image: linear-gradient(to bottom, var(--christmas-sky-top), var(--christmas-sky-bottom))
+    opacity: 0
+    transition: opacity 4s ease
+  display: flex
+  align-items: center
+  gap: var(--nav-gap)
   min-height: var(--nav-height)
-  margin-top: var(--nav-top)
-  padding: 0 clamp(16px, 3vw, 40px)
-  // Header icons (cart, theme switch)
-  --icon-size: 2.25rem
-  // The cart sits about 8% in from the right edge of the corner image, based on
-  // the vine of the bottom-right corner flower, then nudged a little further left
-  --cart-right: calc(max(8px, var(--corner-width) * 0.083 - var(--icon-size) / 2) + 24px)
+  padding: var(--nav-top) var(--header-side) var(--nav-top)
+  // Space at the sides, between the logo and the links, and between links
+  --header-side: clamp(16px, 3vw, 40px)
+  --nav-gap: clamp(20px, 3vw, 44px)
+  // Header icons (cart, theme switch, Instagram) and the space between them
+  --icon-size: 1.5rem
+  --icon-gap: 24px
+  --cart-right: var(--header-side)
 
 .logo
-  justify-self: start
   display: flex
   flex-direction: column
   justify-content: center
-  min-height: var(--nav-height)
   line-height: 1.2
 
 // public/logo-mark.png is a transparent cut-out of public/mainLogo.png, used as
 // a mask so the logo is drawn in the ink colour (dark by day, light at night)
 .logo__mark
   display: block
-  height: 56px
+  height: 44px
   aspect-ratio: 452 / 240
   background: var(--ink)
   mask: url("/logo-mark.png") center / contain no-repeat
 
-// Navigation: the row of links with the brace underneath
+// Navigation: the row of links
 .top-bar
-  // Space between links, and between the outer links and the ends of the brace
-  --nav-gap: clamp(18px, 3vw, 48px)
   display: flex
-  flex-direction: column
   align-items: center
 
 .top-bar__links
   display: flex
   align-items: center
-  justify-content: center
   gap: var(--nav-gap)
-  min-height: var(--nav-height)
-  font-size: 1.25rem
-  letter-spacing: 0.05em
+  font-size: 1.125rem
+  letter-spacing: 0.04em
 
   a
     white-space: nowrap
@@ -213,38 +244,33 @@ footer
   a[aria-current="page"]
     color: var(--nav-current)
 
-// One gap wider than the links on each side, so its curled ends sit as far from
-// the outer links as the links are from each other. `width: 0` stops the image's
-// natural size from stretching the nav; min-width then sets the real width.
-// Pulled up so the links sit inside it, just above its horizontal line.
-// The brace image is only used for its shape, filled with the ink colour like
-// the nav links: navy by day, light at night
-.top-bar__brace
-  display: block
-  width: 0
-  min-width: calc(100% + 2 * var(--nav-gap))
-  max-width: calc(100vw - 32px)
-  aspect-ratio: var(--brace-ratio)
-  margin-top: -43px
-  background: var(--ink)
-  mask: var(--brace) center / 100% 100% no-repeat
-  pointer-events: none
-
-// Vertically centred on the nav, horizontally on the vine of the bottom-right corner flower.
+// The icons sit at the right end of the row, vertically centred on it.
 // Positioned against .site-header, which spans the full page width.
 .cart-link
   position: absolute
-  top: calc(var(--nav-height) / 2 - var(--icon-size) / 2)
+  top: calc(50% - var(--icon-size) / 2)
   right: var(--cart-right)
   z-index: 2
   display: inline-flex
   font-size: 1.125rem
 
-// Day/night switch, just left of the cart and lined up with it
+// Search, just left of the cart and lined up with it
+.search-link
+  position: absolute
+  top: calc(50% - var(--icon-size) / 2)
+  right: calc(var(--cart-right) + var(--icon-size) + var(--icon-gap))
+  z-index: 2
+  display: inline-flex
+
+.search-link__icon
+  width: var(--icon-size)
+  height: var(--icon-size)
+
+// Day/night switch, left of the search and lined up with it
 .theme-toggle
   position: absolute
-  top: calc(var(--nav-height) / 2 - var(--icon-size) / 2)
-  right: calc(var(--cart-right) + var(--icon-size) + 20px)
+  top: calc(50% - var(--icon-size) / 2)
+  right: calc(var(--cart-right) + 2 * (var(--icon-size) + var(--icon-gap)))
   z-index: 2
   display: inline-flex
   padding: 0
@@ -265,8 +291,8 @@ footer
 // Instagram, left of the theme switch and lined up with it
 .instagram-link
   position: absolute
-  top: calc(var(--nav-height) / 2 - var(--icon-size) / 2)
-  right: calc(var(--cart-right) + 2 * (var(--icon-size) + 20px))
+  top: calc(50% - var(--icon-size) / 2)
+  right: calc(var(--cart-right) + 3 * (var(--icon-size) + var(--icon-gap)))
   z-index: 2
   display: inline-flex
 
@@ -299,29 +325,6 @@ footer
   line-height: 1.5em
   text-align: center
 
-// Not enough room for the logo beside the nav: stack them
-@media (max-width: 1100px)
-  .site-header
-    grid-template-columns: 1fr
-    justify-items: center
-    gap: 16px
-    padding: 0 56px
-
-  .logo
-    justify-self: center
-    align-items: center
-    text-align: center
-
-  // The logo now fills the middle of the top row: mirror the cart on the left,
-  // with Instagram beside the theme switch
-  .theme-toggle
-    right: auto
-    left: var(--cart-right)
-
-  .instagram-link
-    right: auto
-    left: calc(var(--cart-right) + var(--icon-size) + 20px)
-
 // Hamburger menu button: phones only
 .menu-button
   display: none
@@ -335,19 +338,17 @@ footer
 // becomes a full-screen menu opened by the button.
 @media (max-width: 700px)
   .site-header
-    padding: 0 16px
+    justify-content: center
+    --header-side: 16px
 
   .logo
     position: relative
     z-index: 2
 
-  .logo__mark
-    height: 44px
-
   // Where the theme switch was, mirroring the cart
   .menu-button
     position: absolute
-    top: calc(var(--nav-height) / 2 - var(--icon-size) / 2)
+    top: calc(50% - var(--icon-size) / 2)
     left: var(--cart-right)
     z-index: 2
     display: inline-flex
@@ -382,9 +383,10 @@ footer
     position: fixed
     inset: 0
     z-index: 1
+    flex-direction: column
     justify-content: center
     gap: 40px
-    background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom))
+    background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid), var(--sky-bottom))
     visibility: hidden
     opacity: 0
     transition: opacity 0.25s ease, visibility 0s 0.25s
@@ -398,10 +400,6 @@ footer
     flex-direction: column
     gap: 24px
     font-size: 1.5rem
-
-  // Made for a row of links, so it doesn't suit the stacked menu
-  .top-bar__brace
-    display: none
 
   .top-bar__icons
     display: flex
@@ -558,12 +556,6 @@ footer
 @media (prefers-reduced-motion: reduce)
   .product-card .product-image img
     transition: none
-
-// The Shop page is short, so on wider screens it sits a little lower, between
-// the menu and the footer
-main:has(> .shop-heading)
-  @media (min-width: 701px)
-    padding-top: 44px
 
 // Product page: the back link at the top, then the product in the middle of
 // the space left down to the footer. main becomes a column so the page can fill
@@ -956,12 +948,11 @@ main:has(> .product-page:not([style*="display: none"]))
   > *
     width: calc((100% - (var(--shown) - 1) * var(--gap)) / var(--shown))
 
-// Stacked: photo, name, price, button. The button sits at the bottom so the
-// buttons line up across a row even when a name wraps onto two lines.
+// Stacked: photo, name, price. Products are added to the cart on their own page.
 .product-card
   display: flex
   flex-direction: column
-  gap: 8px
+  gap: 6px
 
   .product-card__name,
   p
@@ -973,11 +964,23 @@ main:has(> .product-page:not([style*="display: none"]))
     font-weight: normal
     line-height: 1.3
 
-  > .add-to-cart,
-  > .cart-stepper,
-  > .product-card__more
-    margin-top: auto
-    align-self: start
+// The photo, with "Sold out" in its top-left corner when nothing is left
+.product-card__photo
+  position: relative
+
+.sold-out-label
+  position: absolute
+  left: 10px
+  top: 10px
+  z-index: 1
+  padding: 3px 10px
+  border-radius: 0
+  background: var(--surface)
+  color: var(--ink)
+  font-size: 0.8rem
+  letter-spacing: 0.02em
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15)
+  pointer-events: none
 
 // Add to cart (see AddToCartButton) and other buttons (.button, e.g. the
 // contact form): outlined like the dropdowns, filling with the ink colour on hover
@@ -1792,38 +1795,21 @@ html:has(.lightbox[open])
   .product-grid
     row-gap: 40px
 
-// Phones: the cart icon is placed by --corner-width (the corner flowers' old width)
-@media (max-width: 560px)
-  :root
-    --corner-width: min(32vw, 43vh)
-
-// Phones: one card per row. Capped in width so the photo doesn't fill the whole
-// screen height, and the button spans the card for an easier tap.
+// Phones: two cards per row, close together, with smaller text so names fit
+// the narrower cards
 @media (max-width: 560px)
   .collection
-    --columns: 1
+    --columns: 2
+    --gap: 14px
 
   .product-grid
-    row-gap: 40px
+    row-gap: 28px
 
   .product-card
-    width: 100%
-    max-width: 320px
+    font-size: 0.9rem
 
-    > .add-to-cart,
-    > .cart-stepper,
-    > .product-card__more
-      align-self: stretch
-
-    > .add-to-cart,
-    > .product-card__more
-      padding: 10px
-
-    > .product-card__more
-      text-align: center
-
-    .cart-stepper button
-      padding: 10px 16px
+    .product-card__name
+      font-size: 1rem
 
 // Christmas collection: the title and description centred at the top, then the
 // products as plain cards, like the other collections
@@ -2401,3 +2387,77 @@ main:has(> .admin)
   margin: 0 0 6px
   font-size: 1.25rem
   font-style: italic
+
+// Search page: the box and button in a row, then the results
+.search-form
+  display: flex
+  align-items: end
+  gap: 12px
+  max-width: 560px
+
+  .button
+    flex: none
+    // As tall as the box
+    padding-block: 11px
+
+.search-page__count
+  margin: 24px 0
+
+// Pages found by a search (FAQ questions, About…): a link with a line about it
+.search-pages
+  max-width: 65ch
+  margin: 0 0 40px
+  padding: 0
+  list-style: none
+
+  li
+    padding: 14px 0
+    border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent)
+
+    &:last-child
+      border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent)
+
+  a
+    font-size: 1.125rem
+    text-decoration: underline
+    text-underline-offset: 3px
+
+    &:hover
+      color: var(--nav-current)
+
+  p
+    margin: 4px 0 0
+    opacity: 0.85
+
+// An empty cart: a large line in the middle of the page, with a button back to the shop
+.empty-cart
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: 24px
+  margin: 64px 0
+  text-align: center
+
+  h1,
+  h2
+    margin: 0
+    font-size: clamp(1.75rem, 5vw, 2.4rem)
+    font-weight: normal
+
+  .button
+    padding: 12px 32px
+    font-size: 1rem
+
+// "Details" on a product's page, under the cart button: material, technique,
+// finish and size, one per line
+.product-details
+  margin-top: 16px
+  padding-top: 16px
+  border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent)
+
+  h2
+    margin: 0 0 8px
+    font-size: 1rem
+
+  p
+    margin: 4px 0

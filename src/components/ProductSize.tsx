@@ -11,5 +11,5 @@ export default function ProductSize({ product }: { product: Product }) {
   const getProduct = useProductLookup();
   const slug = piece && product.options?.count === 1 ? product.options.values[piece] : undefined;
   const size = (slug && getProduct?.(slug)?.size) || product.size;
-  return size ? <p className="product__size">Size: {size}</p> : null;
+  return size ? <p className="product__size">Approx. size: {size}</p> : null;
 }

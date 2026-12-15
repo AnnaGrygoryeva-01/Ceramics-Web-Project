@@ -40,9 +40,10 @@ describe("a product without options", () => {
     expect(plus).toHaveAttribute("title", "No more in stock");
   });
 
-  test("sold out", () => {
+  test("sold out: a label, with no button", () => {
     render(<AddToCartButton product={fixture("mug")} />);
-    expect(screen.getByRole("button", { name: "Sold out" })).toBeDisabled();
+    expect(screen.getByText("Sold out")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   test("all of it already in the cart as part of a set", () => {

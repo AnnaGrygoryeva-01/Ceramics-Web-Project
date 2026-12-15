@@ -2,8 +2,8 @@ import Link from "next/link";
 import { formatPrice, type Collection, type Product } from "@/lib/products";
 import PhotoOrPlaceholder from "./PhotoOrPlaceholder";
 
-// Stands in for a whole collection in Shop All (e.g. the brushes, which have
-// their own page): its photo, name and lowest price, linking to that page.
+// Stands in for a whole collection in Shop All and search (e.g. the brushes,
+// which have their own page): its photo, name and lowest price, linking to that page.
 // Laid out like a ProductCard so it sits in the same grid.
 export default function CollectionTeaserCard({ collection, products }: { collection: Collection; products: Product[] }) {
   const href = `/shop/${collection.slug}`;
@@ -24,9 +24,6 @@ export default function CollectionTeaserCard({ collection, products }: { collect
         <Link href={href} prefetch>{collection.name}</Link>
       </h2>
       {products.length > 0 && <p className="product-card__price">From {formatPrice(from)}</p>}
-      <Link href={href} prefetch className="button product-card__more" aria-label={`See more ${collection.name}`}>
-        See more
-      </Link>
     </article>
   );
 }
